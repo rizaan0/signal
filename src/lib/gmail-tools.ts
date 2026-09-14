@@ -2,20 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { getGmailClient } from "@/lib/gmail";
 import { getSupabase } from "@/lib/supabase";
+import type { ToolContext, ToolDef } from "@/lib/tool-types";
 
-export type ToolContext = {
-  userId: string;
-  runId: string;
-};
-
-type ToolDef<T> = {
-  name: string;
-  description: string;
-  schema: Record<string, unknown>;
-  input: z.ZodType<T>;
-  requiresApproval: boolean;
-  execute: (ctx: ToolContext, args: T) => Promise<string>;
-};
+export type { ToolContext };
 
 const MAX_IDS = 10;
 
@@ -23,7 +12,7 @@ const messageIdsSchema = z.object({
   messageIds: z.array(z.string().min(1)).min(1).max(MAX_IDS),
 });
 
-async function checkRateLimit(userId: string): Promise<void> {
+export async function checkRateLimit(userId: string): Promise<void> {
   const db = getSupabase();
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   try {
@@ -40,7 +29,7 @@ async function checkRateLimit(userId: string): Promise<void> {
   }
 }
 
-async function writeAuditLog(
+export async function writeAuditLog(
   userId: string,
   accountId: string,
   action: string,
@@ -75,9 +64,30 @@ function encodeRawMessage(headers: string[], body: string): string {
   return Buffer.from(raw).toString("base64url");
 }
 
+const BODY_LIMIT = 4000;
+
+type GmailPayload = {
+  mimeType?: string | null;
+  body?: { data?: string | null } | null;
+  parts?: GmailPayload[] | null;
+};
+
+function extractPlainText(payload: GmailPayload | undefined, limit = BODY_LIMIT): string {
+  if (!payload) return "";
+  if (payload.mimeType?.startsWith("text/plain") && payload.body?.data) {
+    return Buffer.from(payload.body.data, "base64url").toString("utf8").slice(0, limit);
+  }
+  for (const part of payload.parts ?? []) {
+    const text = extractPlainText(part, limit);
+    if (text) return text;
+  }
+  return "";
+}
+
 const search_messages: ToolDef<{ query: string; maxResults?: number }> = {
   name: "search_messages",
-  description: "Search the user's Gmail inbox. Returns message ids, subjects, senders, and snippets.",
+  description:
+    "Search the user's Gmail inbox. Returns message ids, thread ids, subjects, senders, and snippets. Then call render_ui with component \"email_list\" and these messages as data.",
   schema: {
     type: "object",
     properties: {
@@ -136,7 +146,8 @@ const search_messages: ToolDef<{ query: string; maxResults?: number }> = {
 
 const get_message: ToolDef<{ id: string }> = {
   name: "get_message",
-  description: "Fetch one message's headers and snippet by id. Does not return raw tokens or full MIME.",
+  description:
+    "Fetch one message's headers and a truncated plain-text body. Then call render_ui with component \"email_card\" and that email as data. Does not return raw MIME.",
   schema: {
     type: "object",
     properties: {
@@ -151,8 +162,7 @@ const get_message: ToolDef<{ id: string }> = {
     const d = await gmail.users.messages.get({
       userId: "me",
       id: args.id,
-      format: "metadata",
-      metadataHeaders: ["Subject", "From", "To", "Date", "Message-ID"],
+      format: "full",
     });
     const hdrs = headerMap(d.data.payload?.headers);
     return JSON.stringify({
@@ -163,6 +173,7 @@ const get_message: ToolDef<{ id: string }> = {
       to: hdrs.To ?? "",
       date: hdrs.Date ?? "",
       snippet: d.data.snippet ?? "",
+      body: extractPlainText(d.data.payload),
       labelIds: d.data.labelIds ?? [],
     });
   },
@@ -382,6 +393,97 @@ const reply_to_message: ToolDef<{ messageId: string; body: string }> = {
   },
 };
 
+const draft_email: ToolDef<{
+  body: string;
+  to?: string;
+  subject?: string;
+  threadId?: string;
+}> = {
+  name: "draft_email",
+  description:
+    "Draft an email for the user to approve before it is sent. For replies, pass threadId from the original message and infer to/subject from the thread when omitted.",
+  schema: {
+    type: "object",
+    properties: {
+      to: { type: "string", description: "Recipient email. Required for new mail; inferred from the thread for replies." },
+      subject: { type: "string", description: "Subject. Inferred for replies when omitted." },
+      body: { type: "string", description: "Plain-text body" },
+      threadId: {
+        type: "string",
+        description: "Gmail thread id. Pass this when replying so the message stays in the thread.",
+      },
+    },
+    required: ["body"],
+  },
+  input: z.object({
+    body: z.string().min(1),
+    to: z.string().min(1).optional(),
+    subject: z.string().optional(),
+    threadId: z.string().min(1).optional(),
+  }),
+  requiresApproval: true,
+  async execute(ctx, args) {
+    await checkRateLimit(ctx.userId);
+    const { client: gmail, account } = await getGmailClient(ctx.userId);
+
+    if (args.threadId) {
+      const thread = await gmail.users.threads.get({
+        userId: "me",
+        id: args.threadId,
+        format: "metadata",
+        metadataHeaders: ["Subject", "From", "Message-ID"],
+      });
+      const last = thread.data.messages?.at(-1);
+      if (!last) throw new Error("That thread has no messages to reply to.");
+      const hdrs = headerMap(last.payload?.headers);
+      const subject = args.subject ?? hdrs.Subject ?? "";
+      const replySubject = /^re:/i.test(subject) ? subject : `Re: ${subject}`;
+      const to = args.to ?? hdrs.From ?? "";
+      if (!to) throw new Error("Could not infer a recipient. Pass to explicitly.");
+      const messageIdHeader = hdrs["Message-ID"] ?? hdrs["Message-Id"] ?? "";
+      const replyHeaders = [
+        `To: ${to}`,
+        `Subject: ${replySubject}`,
+        "Content-Type: text/plain; charset=utf-8",
+      ];
+      if (messageIdHeader) {
+        replyHeaders.push(`In-Reply-To: ${messageIdHeader}`);
+        replyHeaders.push(`References: ${messageIdHeader}`);
+      }
+      const sent = await gmail.users.messages.send({
+        userId: "me",
+        requestBody: {
+          threadId: args.threadId,
+          raw: encodeRawMessage(replyHeaders, args.body),
+        },
+      });
+      const id = sent.data.id ?? "";
+      await writeAuditLog(ctx.userId, account.id, "reply", id ? [id] : [args.threadId], ctx.runId);
+      return JSON.stringify({ sent: true, id, threadId: args.threadId });
+    }
+
+    if (!args.to) throw new Error("to is required when threadId is omitted.");
+    const sent = await gmail.users.messages.send({
+      userId: "me",
+      requestBody: {
+        raw: encodeRawMessage(
+          [
+            `To: ${args.to}`,
+            `Subject: ${args.subject ?? ""}`,
+            "Content-Type: text/plain; charset=utf-8",
+          ],
+          args.body,
+        ),
+      },
+    });
+    const id = sent.data.id ?? "";
+    await writeAuditLog(ctx.userId, account.id, "send", id ? [id] : [], ctx.runId);
+    return JSON.stringify({ sent: true, id });
+  },
+};
+
+const HIDDEN_FROM_MODEL = new Set(["send_email", "reply_to_message"]);
+
 const TOOLS: Record<string, ToolDef<unknown>> = {
   search_messages: search_messages as ToolDef<unknown>,
   get_message: get_message as ToolDef<unknown>,
@@ -391,6 +493,7 @@ const TOOLS: Record<string, ToolDef<unknown>> = {
   star_messages: star_messages as ToolDef<unknown>,
   send_email: send_email as ToolDef<unknown>,
   reply_to_message: reply_to_message as ToolDef<unknown>,
+  draft_email: draft_email as ToolDef<unknown>,
 };
 
 export function listToolDescriptors(): {
@@ -398,11 +501,13 @@ export function listToolDescriptors(): {
   description: string;
   schema: unknown;
 }[] {
-  return Object.values(TOOLS).map((t) => ({
-    name: t.name,
-    description: t.description,
-    schema: t.schema,
-  }));
+  return Object.values(TOOLS)
+    .filter((t) => !HIDDEN_FROM_MODEL.has(t.name))
+    .map((t) => ({
+      name: t.name,
+      description: t.description,
+      schema: t.schema,
+    }));
 }
 
 export function toolRequiresApproval(name: string): boolean {
