@@ -13,6 +13,7 @@ const SCOPES = [
   "https://www.googleapis.com/auth/gmail.readonly",
   "https://www.googleapis.com/auth/gmail.modify",
   "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/calendar.events",
 ];
 
 function hmacSecret() {
@@ -40,6 +41,7 @@ export async function POST() {
   const url = oauth2.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
+    include_granted_scopes: true,
     scope: SCOPES,
     state,
   });

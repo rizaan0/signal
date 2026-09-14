@@ -36,16 +36,21 @@ function ConnectStep({ email }: { email: string }) {
 
   return (
     <div className="flex flex-col items-center gap-6 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 text-2xl dark:bg-zinc-800">
+      <div
+        aria-hidden="true"
+        className="flex h-16 w-16 items-center justify-center rounded-full bg-surface text-2xl"
+      >
         📬
       </div>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Connect Gmail</h1>
-        <p className="mt-2 max-w-xs text-sm text-zinc-500">
-          Signed in as <strong>{email}</strong>. Connect a Gmail account to get started.
+        <p className="mt-2 max-w-xs text-sm text-secondary">
+          Signed in as <strong className="font-medium text-primary">{email}</strong>. Connect a Gmail
+          account so Signal can use mail and Calendar.
         </p>
       </div>
       <button
+        type="button"
         onClick={handleConnect}
         disabled={loading}
         className="flex h-11 items-center justify-center rounded-full bg-foreground px-8 text-sm font-medium text-background disabled:opacity-60"
