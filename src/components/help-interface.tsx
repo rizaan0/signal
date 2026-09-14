@@ -5,7 +5,7 @@ import Link from "next/link";
 const EXAMPLES = [
   "Summarize unread emails from this week.",
   "Find the latest invoice from Acme.",
-  "Archive newsletters older than a month.",
+  "What’s on my calendar this week.",
   "Draft a reply to the latest email from Jordan.",
 ];
 
@@ -45,9 +45,9 @@ export function HelpInterface({
         <article className="rounded-3xl border border-ui bg-white p-6">
           <h2 className="section-title">Approvals keep you in control</h2>
           <p className="mt-2 text-sm leading-6 text-secondary">
-            Signal can search and summarize automatically. Consequential actions such as sending,
-            deleting, archiving, starring, and replying pause for your confirmation. Review the
-            proposed action, then choose Confirm or Cancel.
+            Signal can search mail and Calendar automatically. Sending mail, changing Calendar
+            events, deleting, archiving, starring, and replying pause for your confirmation. Review
+            the proposed action, then choose Confirm or Cancel.
           </p>
         </article>
 
