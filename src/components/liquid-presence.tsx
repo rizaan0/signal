@@ -13,16 +13,18 @@ export function LiquidPresence({
   id,
   children,
   className,
+  mode = "wait",
 }: {
   id: string;
   children: React.ReactNode;
   className?: string;
+  mode?: "sync" | "wait" | "popLayout";
 }) {
   const reduceMotion = useReducedMotion();
   const transition = reduceMotion ? liquidReducedTransition : liquidMorphTransition;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode={mode} initial={false}>
       <motion.div
         key={id}
         className={className}
