@@ -1,21 +1,19 @@
 /**
  * Movement-only primitives from the Liquid UI playground remix.
- * Enter/morph keeps the 620ms ease-in-out; leave uses ease-out so fade
- * does not stall then drop through the steep middle of that curve.
+ * Both directions preserve the reference's 620ms movement and use an ease-out
+ * curve whose velocity reaches zero at the final frame.
  * Skiper63 remains the visual/surface layer; this file does not render shapes.
  */
 export const LIQUID_MORPH_MS = 620;
-export const LIQUID_LEAVE_MS = 480;
 
-export const LIQUID_EASE_CSS = "cubic-bezier(0.65, 0, 0.35, 1)";
+export const LIQUID_EASE_CSS = "cubic-bezier(0.2, 0, 0, 1)";
 
 export const liquidEase = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 4);
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const morphEase = [0.65, 0, 0.35, 1] as const;
-const leaveEase = [0.2, 0, 0, 1] as const;
+const morphEase = [0.2, 0, 0, 1] as const;
 
 export const liquidMorphTransition = {
   type: "tween" as const,
@@ -25,18 +23,8 @@ export const liquidMorphTransition = {
 
 export const liquidLeaveTransition = {
   type: "tween" as const,
-  duration: LIQUID_LEAVE_MS / 1000,
-  ease: leaveEase,
-  opacity: {
-    type: "tween" as const,
-    duration: 0.52,
-    ease: [0.33, 0, 0.2, 1] as const,
-  },
-  filter: {
-    type: "tween" as const,
-    duration: 0.5,
-    ease: leaveEase,
-  },
+  duration: LIQUID_MORPH_MS / 1000,
+  ease: morphEase,
 };
 
 export const liquidReducedTransition = {
