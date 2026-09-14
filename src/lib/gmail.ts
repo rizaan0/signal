@@ -43,9 +43,9 @@ export function gmailCallbackUrl() {
   return `${base}/api/gmail/callback`;
 }
 
-// ─── Gmail client factory ────────────────────────────────────────────────────
+// ─── Connected Google auth (Gmail + Calendar share these tokens) ─────────────
 
-export async function getGmailClient(userId: string, accountEmail?: string) {
+export async function getConnectedGoogleAuth(userId: string, accountEmail?: string) {
   const db = getSupabase();
 
   let q = db
@@ -94,6 +94,15 @@ export async function getGmailClient(userId: string, accountEmail?: string) {
     }
   }
 
-  const gmail = google.gmail({ version: "v1", auth: oauth2 });
-  return { client: gmail, account };
+  return { oauth2, account };
+}
+
+export async function getGmailClient(userId: string, accountEmail?: string) {
+  const { oauth2, account } = await getConnectedGoogleAuth(userId, accountEmail);
+  return { client: google.gmail({ version: "v1", auth: oauth2 }), account };
+}
+
+export async function getCalendarClient(userId: string, accountEmail?: string) {
+  const { oauth2, account } = await getConnectedGoogleAuth(userId, accountEmail);
+  return { client: google.calendar({ version: "v3", auth: oauth2 }), account };
 }
