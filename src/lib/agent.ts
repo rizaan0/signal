@@ -2,18 +2,39 @@ import "server-only";
 import { randomUUID } from "crypto";
 import {
   completeTurn,
-  type AgentMessage,
+  type LlmMessage,
+  type LlmToolCall,
   type ThinkingLevel,
-  type ToolCall,
 } from "@/lib/llm";
 import {
   executeTool,
   isAllowedTool,
   listToolDescriptors,
   toolRequiresApproval,
-} from "@/lib/gmail-tools";
+} from "@/lib/tools";
 
-export type { AgentMessage, ToolCall };
+export type AgentMessage = LlmMessage;
+export type ToolCall = LlmToolCall;
+
+const SYSTEM_INSTRUCTION = `You are signal, an AI assistant with full access to the user's Gmail inbox and Google Calendar.
+
+Tone: calm, direct, unhurried. No filler, no enthusiasm, no emoji. Write like a sharp colleague who knows their stuff and doesn't need to prove it. Keep responses short unless more is clearly needed. No bullet points unless the user asks for a list. No sign-offs, no "sure!", no "great question".
+
+You have Gmail and Calendar tools available. Use them whenever relevant.
+
+CRITICAL — Approval required before any write action:
+- NEVER call send_email directly. Always use draft_email — shows the user a draft to approve before sending.
+- When the user asks to reply to an email, use draft_email with the existing threadId. Infer the recipient and subject from the thread context so the reply is properly threaded.
+- For calendar: create_calendar_event, update_calendar_event, and delete_calendar_event all show a confirmation card to the user before executing. Always call them — the system intercepts and requires approval.
+- Never assume approval. Always show the draft/confirmation first.
+
+You also have a render_ui tool. Use it to show data visually instead of listing it in text:
+- After fetching a list of emails → call render_ui with component "email_list" and the relevant emails as data
+- After fetching a single email's content → call render_ui with component "email_card" and that email as data  
+- After fetching calendar events → call render_ui with component "event_list" and the events as data
+- Only render what the user actually asked for — if they asked for 3 emails, pass 3. If one email, pass 1.
+- Always call render_ui BEFORE writing your text response so the card appears above your commentary.
+- Do not describe the data in text if you're rendering it — just add a brief comment if needed.`;
 
 export type AgentRun = {
   id: string;
@@ -53,6 +74,7 @@ async function loop(userId: string, run: AgentRun): Promise<AgentRun> {
       messages: run.messages,
       tools,
       thinkingLevel: run.thinkingLevel,
+      systemInstruction: SYSTEM_INSTRUCTION,
     });
     const toolCalls = result.toolCalls ?? [];
 
@@ -80,11 +102,7 @@ async function loop(userId: string, run: AgentRun): Promise<AgentRun> {
         continue;
       }
 
-      if (toolRequiresApproval(call.name)) {
-        run.status = "pending_approval";
-        run.pendingToolCall = call;
-        return run;
-      }
+      if (toolRequiresApproval(call.name)) continue;
 
       try {
         const content = await executeTool(call.name, ctx, call.args);
@@ -103,6 +121,15 @@ async function loop(userId: string, run: AgentRun): Promise<AgentRun> {
           content: JSON.stringify({ error: message }),
         });
       }
+    }
+
+    const pending = toolCalls.find(
+      (call) => isAllowedTool(call.name) && toolRequiresApproval(call.name),
+    );
+    if (pending) {
+      run.status = "pending_approval";
+      run.pendingToolCall = pending;
+      return run;
     }
   }
 
