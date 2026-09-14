@@ -61,6 +61,15 @@ export function AppShell({
   const pathname = usePathname();
 
   useEffect(() => {
+    const openModal = (event: Event) => {
+      const view = (event as CustomEvent<AppModalView>).detail;
+      if (view?.kind) setAppModalView(view);
+    };
+    window.addEventListener("signal:open-app-modal", openModal);
+    return () => window.removeEventListener("signal:open-app-modal", openModal);
+  }, []);
+
+  useEffect(() => {
     async function refresh() {
       const response = await fetch("/api/conversations");
       if (!response.ok) return;
@@ -78,7 +87,6 @@ export function AppShell({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (drawerOpen && !dialog.open) dialog.showModal();
-    if (!drawerOpen && dialog.open) dialog.close();
   }, [drawerOpen]);
 
   useEffect(() => {
@@ -119,7 +127,6 @@ export function AppShell({
 
   function closeDrawer() {
     setDrawerOpen(false);
-    dialogRef.current?.close();
   }
 
   const closeAppModal = useCallback(() => {
@@ -163,13 +170,18 @@ export function AppShell({
       <dialog
         ref={dialogRef}
         aria-label="Navigation"
+        data-liquid-open={drawerOpen ? "true" : "false"}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeDrawer();
+        }}
         onClose={() => {
           setDrawerOpen(false);
           menuButtonRef.current?.focus();
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) {
-            event.currentTarget.close();
+            closeDrawer();
           }
         }}
         className="fixed inset-y-0 start-0 m-0 h-dvh max-h-none w-[min(19rem,88vw)] max-w-none overflow-visible overscroll-contain border-0 bg-transparent p-2 text-primary backdrop:bg-transparent lg:hidden"
@@ -187,6 +199,16 @@ export function AppShell({
                 ? liquidMorphTransition
                 : liquidLeaveTransition
           }
+          onAnimationComplete={() => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                const dialog = dialogRef.current;
+                if (dialog?.dataset.liquidOpen === "false" && dialog.open) {
+                  dialog.close();
+                }
+              });
+            });
+          }}
         >
           <SquircleSurface
             className="h-full w-full"
@@ -213,15 +235,15 @@ export function AppShell({
 
       <SquircleSurface
         className="min-h-0 min-w-0 flex-1"
-        contentClassName="squircle-black-text flex min-h-0 flex-col"
+        contentClassName="squircle-black-text relative flex min-h-0 flex-col"
         surfaceClassName="bg-white"
         seedRadius={20}
         blurValue={8}
         colorMatrixValue={20}
         alphaValue={-7}
       >
-        <header
-          className={`flex h-14 shrink-0 items-center border-b border-ui px-3 ${
+        <div
+          className={`absolute start-3 top-3 z-20 ${
             desktopOpen ? "lg:hidden" : ""
           }`}
         >
@@ -241,8 +263,7 @@ export function AppShell({
           >
             <MenuIcon className="size-5" />
           </button>
-          <span className="ms-2 text-sm font-semibold">Signal</span>
-        </header>
+        </div>
         <main id="main-content" className="m-1 min-h-0 flex-1 overflow-auto outline-none">
           {children}
         </main>
