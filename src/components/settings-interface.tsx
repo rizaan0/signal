@@ -20,6 +20,7 @@ import { logOut } from "@/app/(app)/actions";
 import { GlassButton } from "@/components/ui/glass-button";
 import { SmoothInput } from "@/components/ui comp/skiper106";
 import { THINKING_LEVEL_COPY } from "@/lib/model-display";
+import { LiquidPresence } from "@/components/liquid-presence";
 
 export type SettingsSection = "account" | "gmail" | "notifications" | "privacy";
 
@@ -335,9 +336,10 @@ export function SettingsInterface({
             </div>
           </nav>
 
-          <div className="p-5 sm:p-8">
-            {section === "account" ? (
-              <div className="max-w-2xl space-y-8">
+          <div className="relative p-5 sm:p-8">
+            <LiquidPresence id={section} mode="popLayout" className="w-full">
+              {section === "account" ? (
+                <div className="max-w-2xl space-y-8">
                 <form action={displayAction} className="settings-group">
                   <div>
                     <h2 className="section-title">Account details</h2>
@@ -394,11 +396,11 @@ export function SettingsInterface({
                   </div>
                   <p role="alert" className="min-h-5 text-sm text-danger">{preferenceError}</p>
                 </div>
-              </div>
-            ) : null}
+                </div>
+              ) : null}
 
-            {section === "gmail" ? (
-              <div className="max-w-2xl space-y-6">
+              {section === "gmail" ? (
+                <div className="max-w-2xl space-y-6">
                 <div>
                   <h2 className="section-title">Gmail connections</h2>
                   <p className="section-description">Accounts Signal can read and manage with your approval.</p>
@@ -421,11 +423,11 @@ export function SettingsInterface({
                   Connect another account
                 </GlassButton>
                 <p role="alert" className="min-h-5 text-sm text-danger">{gmailError}</p>
-              </div>
-            ) : null}
+                </div>
+              ) : null}
 
-            {section === "notifications" ? (
-              <div className="max-w-2xl divide-y divide-border-subtle">
+              {section === "notifications" ? (
+                <div className="max-w-2xl divide-y divide-border-subtle">
                 <Toggle
                   checked={preferences.notifyAgentCompletion}
                   onChange={(enabled) => void updateNotification("notifyAgentCompletion", enabled)}
@@ -439,11 +441,11 @@ export function SettingsInterface({
                   description="Notify you when an action is waiting for confirmation."
                 />
                 <p role="alert" className="pt-4 text-sm text-danger">{preferenceError}</p>
-              </div>
-            ) : null}
+                </div>
+              ) : null}
 
-            {section === "privacy" ? (
-              <div className="max-w-2xl space-y-8">
+              {section === "privacy" ? (
+                <div className="max-w-2xl space-y-8">
                 <div>
                   <h2 className="section-title">Your data</h2>
                   <p className="section-description">
@@ -475,8 +477,9 @@ export function SettingsInterface({
                     {deletePending ? "Deleting…" : "Delete all conversations"}
                   </GlassButton>
                 </form>
-              </div>
-            ) : null}
+                </div>
+              ) : null}
+            </LiquidPresence>
           </div>
         </div>
       </div>

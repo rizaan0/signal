@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import type { AppUser } from "@/lib/app-data";
-import { MailIcon, UserIcon } from "@/components/icons";
+import { MailIcon } from "@/components/icons";
+import { HoloCard } from "@/components/holo/HoloCard";
+import "@/components/holo/holo.css";
 
 export type ConnectedAccount = {
   id: string;
@@ -44,17 +46,31 @@ export function ProfileInterface({
         <p className="page-description">Your Signal identity and connected inboxes.</p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-3xl border border-ui bg-white p-6">
-          <div className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent">
-            <UserIcon className="size-5" />
-          </div>
-          <h2 className="mt-5 text-lg font-semibold">{user.name}</h2>
-          <p className="mt-1 text-sm text-secondary">{user.email}</p>
-          {accountAction("Edit profile", "account")}
-        </div>
+      <div className="grid items-stretch gap-5 lg:grid-cols-2">
+        {onOpenAccount ? (
+          <button
+            type="button"
+            onClick={() => onOpenAccount("account")}
+            aria-label={`Edit profile for ${user.name}`}
+            className="profile-holo-slot min-w-0 w-full cursor-pointer rounded-3xl border border-ui bg-white p-6 text-start"
+          >
+            <span className="block" aria-hidden="true">
+              <HoloCard name={user.name} email={user.email} />
+            </span>
+          </button>
+        ) : (
+          <Link
+            href="/settings"
+            aria-label={`Edit profile for ${user.name}`}
+            className="profile-holo-slot min-w-0 w-full cursor-pointer rounded-3xl border border-ui bg-white p-6 text-start"
+          >
+            <span className="block" aria-hidden="true">
+              <HoloCard name={user.name} email={user.email} />
+            </span>
+          </Link>
+        )}
 
-        <div className="rounded-3xl border border-ui bg-white p-6">
+        <div className="min-w-0 rounded-3xl border border-ui bg-white p-6">
           <div className="flex items-center gap-2">
             <MailIcon className="size-5 text-secondary" />
             <h2 className="text-lg font-semibold">Connected Gmail</h2>
