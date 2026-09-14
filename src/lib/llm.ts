@@ -1,21 +1,21 @@
 import "server-only";
 import { randomUUID } from "crypto";
 
-export type ToolCall = {
+export type LlmToolCall = {
   id: string;
   name: string;
   args: unknown;
   thoughtSignature?: string;
 };
 
-export type AgentMessage =
+export type LlmMessage =
   | { role: "user"; content: string }
-  | { role: "assistant"; content?: string; toolCalls?: ToolCall[] }
+  | { role: "assistant"; content?: string; toolCalls?: LlmToolCall[] }
   | { role: "tool"; toolCallId: string; name: string; content: string };
 
 export type LlmTurn = {
   text?: string;
-  toolCalls?: ToolCall[];
+  toolCalls?: LlmToolCall[];
 };
 
 export type ThinkingLevel = "low" | "medium" | "high";
@@ -28,12 +28,6 @@ export class LlmNotConfiguredError extends Error {
     this.name = "LlmNotConfiguredError";
   }
 }
-
-const SYSTEM_INSTRUCTION = `You are Signal, an inbox agent for Gmail.
-Use the provided tools to search, read, and act on mail.
-Never invent Gmail message ids — search or fetch first, then pass real ids to write tools.
-Write tools (archive, trash, star, send, reply) are executed only after the user confirms in the app.
-Be concise. After tools return, summarize what you found or what will happen.`;
 
 type GeminiPart = {
   text?: string;
@@ -78,7 +72,7 @@ function parseToolPayload(content: string): Record<string, unknown> {
   }
 }
 
-function toGeminiContents(messages: AgentMessage[]): GeminiContent[] {
+function toGeminiContents(messages: LlmMessage[]): GeminiContent[] {
   const contents: GeminiContent[] = [];
 
   for (const message of messages) {
@@ -132,9 +126,10 @@ function toGeminiContents(messages: AgentMessage[]): GeminiContent[] {
 }
 
 async function completeGemini(input: {
-  messages: AgentMessage[];
+  messages: LlmMessage[];
   tools: { name: string; description: string; schema: unknown }[];
   thinkingLevel: ThinkingLevel;
+  systemInstruction: string;
 }): Promise<LlmTurn> {
   const key = apiKey();
   if (!key) throw new LlmNotConfiguredError();
@@ -157,7 +152,7 @@ async function completeGemini(input: {
         "x-goog-api-key": key,
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        systemInstruction: { parts: [{ text: input.systemInstruction }] },
         contents: toGeminiContents(input.messages),
         tools: [{ functionDeclarations }],
         toolConfig: {
@@ -190,7 +185,7 @@ async function completeGemini(input: {
     .join("\n")
     .trim();
 
-  const toolCalls: ToolCall[] = [];
+  const toolCalls: LlmToolCall[] = [];
   for (const part of parts) {
     if (!part.functionCall?.name) continue;
     toolCalls.push({
@@ -208,9 +203,10 @@ async function completeGemini(input: {
 }
 
 export async function completeTurn(input: {
-  messages: AgentMessage[];
+  messages: LlmMessage[];
   tools: { name: string; description: string; schema: unknown }[];
   thinkingLevel: ThinkingLevel;
+  systemInstruction: string;
 }): Promise<LlmTurn> {
   const kind = provider();
   if (!apiKey()) throw new LlmNotConfiguredError();
