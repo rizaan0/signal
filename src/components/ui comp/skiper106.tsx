@@ -88,9 +88,14 @@ function useSmoothCaret({
     const styles = window.getComputedStyle(target);
     const index = caretIndex(target);
     const fontSize = parseFloat(styles.fontSize) || 16;
-    const caretHeight = fontSize * 0.9;
-    let x = target.offsetLeft;
-    let y = target.offsetTop;
+    const caretHeight = fontSize * 0.75;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const targetRect = target.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    let x = targetRect.left - containerRect.left;
+    let y = targetRect.top - containerRect.top;
 
     if (multiline && target instanceof HTMLTextAreaElement) {
       const mirror = mirrorRef.current;
@@ -99,7 +104,10 @@ function useSmoothCaret({
 
       mirror.style.width = `${target.clientWidth}px`;
       mirror.style.boxSizing = styles.boxSizing;
-      mirror.style.padding = styles.padding;
+      mirror.style.paddingTop = styles.paddingTop;
+      mirror.style.paddingRight = styles.paddingRight;
+      mirror.style.paddingBottom = styles.paddingBottom;
+      mirror.style.paddingLeft = styles.paddingLeft;
       mirror.style.borderWidth = styles.borderWidth;
       mirror.style.borderStyle = "solid";
       mirror.style.borderColor = "transparent";
@@ -126,7 +134,7 @@ function useSmoothCaret({
       y +=
         marker.offsetTop -
         target.scrollTop +
-        Math.max(0, (lineHeight - caretHeight) / 2);
+        Math.max(0, (lineHeight - fontSize) / 2);
     } else {
       const measure = measureRef.current;
       if (!measure || !(target instanceof HTMLInputElement)) return;
@@ -171,7 +179,7 @@ function useSmoothCaret({
       }
 
       x += absoluteWidth - target.scrollLeft;
-      y += Math.max(0, (target.clientHeight - caretHeight) / 2);
+      y += Math.max(0, (target.clientHeight - fontSize) / 2);
     }
 
     const visible =
@@ -290,7 +298,7 @@ function CaretLayers({
       </div>
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute left-0 top-0 z-[2] h-[0.9em] w-0.5 bg-primary"
+        className="pointer-events-none absolute top-0 left-0 z-[2] block h-[0.75em] w-0.5 bg-primary leading-none"
         style={{
           x: springCaretX,
           y: springCaretY,
