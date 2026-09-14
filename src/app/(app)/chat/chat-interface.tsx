@@ -12,6 +12,7 @@ import {
 import type { AgentRun } from "@/lib/agent";
 import type { ThinkingLevel } from "@/lib/app-data";
 import { ChatComposer } from "@/components/chat-composer";
+import { AgentUiBlocks } from "@/components/agent-ui";
 import { usePreferences } from "@/components/preferences-provider";
 
 // ─── Message rendering ────────────────────────────────────────────────────────
@@ -41,6 +42,10 @@ function PlanBlock({
     star_messages: "Star selected messages",
     send_email: "Send this email",
     reply_to_message: "Send this reply",
+    draft_email: "Send this email",
+    create_calendar_event: "Create this calendar event",
+    update_calendar_event: "Update this calendar event",
+    delete_calendar_event: "Delete this calendar event",
   };
   const messageCount = Array.isArray(args.messageIds) ? args.messageIds.length : 0;
 
@@ -66,7 +71,7 @@ function PlanBlock({
 
   return (
     <div className="mt-4 border-t border-border-subtle pt-4">
-      <strong className="block text-sm">{actionLabel[action] ?? "Approve this Gmail action"}</strong>
+      <strong className="block text-sm">{actionLabel[action] ?? "Approve this action"}</strong>
       <dl className="mt-3 space-y-2 text-xs">
         {messageCount ? (
           <div className="flex gap-2">
@@ -90,6 +95,54 @@ function PlanBlock({
           <div>
             <dt className="text-tertiary">Message</dt>
             <dd className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-surface p-3">{args.body}</dd>
+          </div>
+        ) : null}
+        {typeof args.threadId === "string" ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Thread</dt>
+            <dd>Reply in existing thread</dd>
+          </div>
+        ) : null}
+        {typeof args.summary === "string" ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Title</dt>
+            <dd className="break-words">{args.summary}</dd>
+          </div>
+        ) : null}
+        {typeof args.start === "string" ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Starts</dt>
+            <dd className="break-words">{args.start}</dd>
+          </div>
+        ) : null}
+        {typeof args.end === "string" ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Ends</dt>
+            <dd className="break-words">{args.end}</dd>
+          </div>
+        ) : null}
+        {typeof args.location === "string" ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Location</dt>
+            <dd className="break-words">{args.location}</dd>
+          </div>
+        ) : null}
+        {typeof args.description === "string" ? (
+          <div>
+            <dt className="text-tertiary">Details</dt>
+            <dd className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-surface p-3">{args.description}</dd>
+          </div>
+        ) : null}
+        {typeof args.eventId === "string" ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Event</dt>
+            <dd className="break-all">{args.eventId}</dd>
+          </div>
+        ) : null}
+        {Array.isArray(args.attendees) && args.attendees.length > 0 ? (
+          <div className="flex gap-2">
+            <dt className="text-tertiary">Attendees</dt>
+            <dd className="break-words">{args.attendees.filter((item) => typeof item === "string").join(", ")}</dd>
           </div>
         ) : null}
       </dl>
@@ -136,10 +189,13 @@ function MessageBubble({
         className={`max-w-[min(42rem,88%)] rounded-[1.25rem] px-4 py-3 text-sm leading-6 ${
           isUser
             ? "bg-user-message text-primary"
-            : "border border-ui bg-elevated text-primary"
+            : "border border-ui bg-white text-primary"
         }`}
       >
-        <pre className="whitespace-pre-wrap break-words font-sans [overflow-wrap:anywhere]">{msg.content}</pre>
+        {run ? <AgentUiBlocks run={run} /> : null}
+        {msg.content.trim() ? (
+          <pre className="whitespace-pre-wrap break-words font-sans [overflow-wrap:anywhere]">{msg.content}</pre>
+        ) : null}
         {run && (
           <PlanBlock
             run={run}
@@ -182,11 +238,11 @@ export function ChatInterface({
     const approvalNeeded = latest?.metadata?.run?.status === "pending_approval";
     if (approvalNeeded && preferences.notifyApprovalNeeded) {
       new Notification("Signal needs your approval", {
-        body: "Review the proposed Gmail action before it runs.",
+        body: "Review the proposed action before it runs.",
       });
     } else if (!approvalNeeded && preferences.notifyAgentCompletion) {
       new Notification("Signal finished", {
-        body: "Your inbox request is ready to review.",
+        body: "Your request is ready to review.",
       });
     }
   }
@@ -217,7 +273,7 @@ export function ChatInterface({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="on-white-surface flex h-full min-h-0 flex-col text-primary">
       <p className="sr-only" aria-live="polite">
         {pending
           ? "Signal is thinking."
@@ -265,7 +321,7 @@ export function ChatInterface({
               ))}
               {pending ? (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl border border-ui bg-elevated px-4 py-3 text-sm text-secondary">
+                  <div className="rounded-2xl border border-ui bg-white px-4 py-3 text-sm text-secondary">
                     Signal is thinking…
                   </div>
                 </div>

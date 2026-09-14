@@ -73,7 +73,13 @@ export async function GET(req: NextRequest) {
   const db = getSupabase();
   const userId = session.user.id;
 
-  // Check if this user already has a primary account
+  const { data: existing } = await db
+    .from("gmail_accounts")
+    .select("id, is_primary, refresh_token")
+    .eq("user_id", userId)
+    .eq("email", email)
+    .maybeSingle();
+
   const { data: primary } = await db
     .from("gmail_accounts")
     .select("id")
@@ -86,11 +92,13 @@ export async function GET(req: NextRequest) {
       user_id: userId,
       email,
       access_token: encryptToken(tokens.access_token ?? null),
-      refresh_token: encryptToken(tokens.refresh_token ?? null),
+      refresh_token: tokens.refresh_token
+        ? encryptToken(tokens.refresh_token)
+        : existing?.refresh_token ?? encryptToken(null),
       expires_at: tokens.expiry_date
         ? new Date(tokens.expiry_date).toISOString()
         : null,
-      is_primary: !primary,
+      is_primary: existing?.is_primary ?? !primary,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id,email" },
