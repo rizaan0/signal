@@ -103,6 +103,7 @@ export function AppModal({
     <dialog
       ref={dialogRef}
       aria-label={title}
+      data-liquid-open={view ? "true" : "false"}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -113,14 +114,19 @@ export function AppModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`liquid-morph on-white-surface fixed inset-0 m-auto h-[min(52rem,calc(100dvh-2rem))] w-[calc(100%_-_2rem)] overflow-visible border-0 bg-transparent p-3 text-primary backdrop:bg-overlay backdrop:backdrop-blur-sm ${
+      className={`liquid-morph on-white-surface fixed inset-0 m-auto h-[min(52rem,calc(100dvh-2rem))] w-[calc(100%_-_2rem)] overflow-visible border-0 bg-transparent p-3 text-primary ${
         wide ? "max-w-6xl" : "max-w-4xl"
       }`}
     >
       <AnimatePresence
         initial={false}
         onExitComplete={() => {
-          dialogRef.current?.close();
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const dialog = dialogRef.current;
+              if (dialog?.dataset.liquidOpen === "false") dialog.close();
+            });
+          });
         }}
       >
         {view ? (

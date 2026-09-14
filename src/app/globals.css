@@ -18,8 +18,8 @@ summary {
   --surface-hover: #eaeaf0;
   --user-message: #ececf3;
   --border-ui: #dedee7;
-  --border-subtle: #e9e9ef;
-  --border-strong: #c4c4d0;
+  --border-subtle: #e9eeef;
+  --border-strong: #c4cdd0;
   --text-primary: #1d1d24;
   --text-secondary: #626271;
   --text-tertiary: #70707e;
@@ -322,7 +322,7 @@ summary::-webkit-details-marker {
   }
 
   .composer-popover {
-    @apply absolute top-[calc(100%+0.4rem)] z-30 min-w-48 overflow-hidden rounded-[1.15rem] border border-ui bg-white p-1 shadow-menu text-xs;
+    @apply absolute top-[calc(100%+0.4rem)] z-30 block min-w-48 overflow-hidden rounded-[1.15rem] border border-ui bg-white p-1 shadow-menu text-xs;
   }
 
   .composer-popover-model {
@@ -417,14 +417,39 @@ dialog.on-white-surface:modal {
   background-color: transparent;
 }
 
+dialog.on-white-surface[data-liquid-open]::backdrop {
+  background-color: var(--overlay);
+  opacity: 0;
+  backdrop-filter: blur(0);
+  transition:
+    opacity 620ms cubic-bezier(0.2, 0, 0, 1),
+    backdrop-filter 620ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+dialog.on-white-surface[data-liquid-open="true"]::backdrop {
+  opacity: 1;
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  dialog.on-white-surface[data-liquid-open="true"]::backdrop {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+
 .liquid-move,
 .liquid-morph {
   transition-property: width, max-width;
   transition-duration: 620ms;
-  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  dialog.on-white-surface[data-liquid-open]::backdrop {
+    transition-duration: 0.01ms;
+  }
+
   .liquid-move,
   .liquid-morph {
     transition-duration: 0.01ms;
