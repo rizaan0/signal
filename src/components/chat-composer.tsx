@@ -198,7 +198,7 @@ export function ChatComposer({
         disabled={pending}
         aria-invalid={Boolean(validationError)}
         aria-describedby={validationError ? "agent-message-error" : "agent-message-hint"}
-        className="max-h-[180px] min-h-14 w-full resize-none bg-transparent px-4 pt-4 text-base leading-6 outline-none placeholder:text-tertiary disabled:opacity-60 sm:text-sm"
+        className="max-h-[180px] min-h-14 w-full resize-none bg-transparent px-4 pt-4 text-base leading-[1.5] outline-none placeholder:text-tertiary disabled:opacity-60 sm:text-sm"
       />
       <div ref={menusRef} className="flex flex-wrap items-center gap-1.5 px-2 pb-2">
         <LiquidGlass
