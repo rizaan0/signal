@@ -9,9 +9,10 @@ import {
   displayRunText,
   resumeAgent,
   runAgent,
+  type AgentMessage,
   type AgentRun,
 } from "@/lib/agent";
-import { LlmNotConfiguredError, type AgentMessage } from "@/lib/llm";
+import { LlmNotConfiguredError } from "@/lib/llm";
 import { GmailError } from "@/lib/gmail";
 
 export type MessageRow = {
