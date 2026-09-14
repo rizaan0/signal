@@ -245,7 +245,6 @@ export function SettingsInterface({
           <div className="mt-5 flex flex-wrap justify-end gap-3">
             <button
               type="button"
-              autoFocus
               disabled={disconnecting}
               onClick={() => disconnectDialogRef.current?.close()}
               className="button-secondary"
@@ -337,7 +336,7 @@ export function SettingsInterface({
           </nav>
 
           <div className="relative p-5 sm:p-8">
-            <LiquidPresence id={section} mode="popLayout" className="w-full">
+            <LiquidPresence id={section} mode="wait" className="w-full">
               {section === "account" ? (
                 <div className="max-w-2xl space-y-8">
                 <form action={displayAction} className="settings-group">
@@ -403,24 +402,35 @@ export function SettingsInterface({
                 <div className="max-w-2xl space-y-6">
                 <div>
                   <h2 className="section-title">Gmail connections</h2>
-                  <p className="section-description">Accounts Signal can read and manage with your approval.</p>
+                  <p className="section-description">
+                    Accounts Signal can read and manage, including Calendar, with your approval. Reconnect to grant Calendar access.
+                  </p>
                 </div>
-                <div className="divide-y divide-border-subtle rounded-2xl border border-ui">
-                  {accounts.map((account) => (
-                    <div key={account.id} className="flex flex-wrap items-center gap-3 p-4">
-                      <MailIcon className="size-5 text-secondary" />
-                      <div className="min-w-0 flex-1">
-                        <p className="break-all text-sm font-medium">{account.email}</p>
-                        <p className="text-xs text-tertiary">{account.is_primary ? "Primary account" : "Connected account"}</p>
+                {accounts.length > 0 ? (
+                  <div className="divide-y divide-border-subtle rounded-2xl border border-ui">
+                    {accounts.map((account) => (
+                      <div key={account.id} className="flex flex-wrap items-center gap-3 p-4">
+                        <MailIcon className="size-5 text-secondary" />
+                        <div className="min-w-0 flex-1">
+                          <p className="break-all text-sm font-medium">{account.email}</p>
+                          <p className="text-xs text-tertiary">{account.is_primary ? "Primary account" : "Connected account"}</p>
+                        </div>
+                        <button type="button" onClick={() => askToDisconnect(account)} className="button-text-danger">
+                          Disconnect
+                        </button>
                       </div>
-                      <button type="button" onClick={() => askToDisconnect(account)} className="button-text-danger">
-                        Disconnect
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-sm font-medium">No Gmail account connected</p>
+                    <p className="mt-1 text-sm text-secondary">
+                      Connect Gmail so Signal can read mail and Calendar with your approval.
+                    </p>
+                  </div>
+                )}
                 <GlassButton type="button" size="sm" onClick={() => void connectGmail()} wrapperClassName="self-start">
-                  Connect another account
+                  Connect or reconnect
                 </GlassButton>
                 <p role="alert" className="min-h-5 text-sm text-danger">{gmailError}</p>
                 </div>

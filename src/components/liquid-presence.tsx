@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  liquidEnter,
   liquidIdle,
   liquidLeave,
   liquidMorphTransition,
@@ -28,7 +27,7 @@ export function LiquidPresence({
       <motion.div
         key={id}
         className={className}
-        initial={reduceMotion ? false : liquidEnter}
+        initial={false}
         animate={liquidIdle}
         exit={
           reduceMotion
