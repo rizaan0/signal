@@ -14,7 +14,7 @@ export default async function ConversationPage({
   if (!session?.user?.id) redirect("/login");
 
   const { id } = await params;
-  const db = getSupabase();
+  const db = (await getSupabase());
   const { data: conversation } = await db
     .from("conversations")
     .select("id")

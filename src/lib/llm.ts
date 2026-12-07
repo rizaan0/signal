@@ -23,7 +23,7 @@ export type ThinkingLevel = "low" | "medium" | "high";
 export class LlmNotConfiguredError extends Error {
   constructor() {
     super(
-      "LLM not configured. Set LLM_PROVIDER, LLM_API_KEY, and LLM_MODEL in .env.",
+      "LLM not configured. Set GEMINI_API_KEY in .env.",
     );
     this.name = "LlmNotConfiguredError";
   }

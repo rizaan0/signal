@@ -1,30 +1,61 @@
-import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
-import { authConfig } from "@/auth.config";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { supabaseEnv } from "@/lib/supabase-env";
 
-const { auth } = NextAuth(authConfig);
+const PROTECTED = [
+  "/chat",
+  "/inbox",
+  "/search",
+  "/conversations",
+  "/profile",
+  "/settings",
+  "/help",
+  "/onboarding",
+];
 
-export const proxy = auth((req) => {
-  if (req.auth) {
-    return NextResponse.next();
+function isProtected(pathname: string) {
+  return PROTECTED.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  let user = null;
+  try {
+    const { url, key } = supabaseEnv();
+    const supabase = createServerClient(url, key, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          for (const { name, value } of cookiesToSet) {
+            request.cookies.set(name, value);
+          }
+          response = NextResponse.next({ request });
+          for (const { name, value, options } of cookiesToSet) {
+            response.cookies.set(name, value, options);
+          }
+        },
+      },
+    });
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    user = null;
   }
 
-  const login = new URL("/login", req.nextUrl.origin);
-  login.searchParams.set("callbackUrl", req.nextUrl.pathname);
-  return NextResponse.redirect(login);
-});
+  if (!user && isProtected(request.nextUrl.pathname)) {
+    const login = new URL("/login", request.url);
+    login.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    return NextResponse.redirect(login);
+  }
+
+  return response;
+}
 
 export const config = {
   matcher: [
-    "/chat",
-    "/chat/:path*",
-    "/inbox",
-    "/search",
-    "/conversations",
-    "/profile",
-    "/settings",
-    "/help",
-    "/onboarding",
-    "/onboarding/:path*",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

@@ -1,13 +1,8 @@
-import { signOut } from "@/auth";
+import { logOut } from "@/app/(app)/actions";
 
 export function SignOutButton() {
   return (
-    <form
-      action={async () => {
-        "use server";
-        await signOut({ redirectTo: "/" });
-      }}
-    >
+    <form action={logOut}>
       <button
         type="submit"
         className="text-sm underline text-zinc-600 dark:text-zinc-400"

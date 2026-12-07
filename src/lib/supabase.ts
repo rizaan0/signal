@@ -1,37 +1,36 @@
 import "server-only";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+import { supabaseEnv } from "@/lib/supabase-env";
 
-let client: SupabaseClient | undefined;
+export async function getSupabase(): Promise<SupabaseClient> {
+  const cookieStore = await cookies();
+  const { url, key } = supabaseEnv();
 
-function requiredEnv(name: string): string {
-  const value = process.env[name];
-  if (!value) {
-    throw new Error(`Missing ${name}`);
-  }
-  return value;
+  return createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Server Components cannot set cookies. The proxy refreshes the session.
+        }
+      },
+    },
+  });
 }
 
 export async function isUsersTableReady(): Promise<boolean> {
   try {
-    const { error } = await getSupabase().from("users").select("id").limit(1);
+    const { error } = await (await getSupabase()).from("users").select("id").limit(1);
     return !error;
   } catch {
     return false;
   }
-}
-
-export function getSupabase(): SupabaseClient {
-  if (!client) {
-    client = createClient(
-      requiredEnv("SUPABASE_URL"),
-      requiredEnv("SUPABASE_SERVICE_ROLE_KEY"),
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-        },
-      },
-    );
-  }
-  return client;
 }

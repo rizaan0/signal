@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { getSupabase } from "@/lib/supabase";
-import { OnboardingFlow } from "./onboarding-flow";
+import { listConnectedGmail } from "@/lib/gmail";
 
 export default async function OnboardingPage({
   searchParams,
@@ -11,30 +10,20 @@ export default async function OnboardingPage({
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const db = getSupabase();
-  const userId = session.user.id;
+  const { connected, error } = await searchParams;
 
-  // If already has a gmail account and no fresh connect → go to chat
-  const { data: gmailAccount } = await db
-    .from("gmail_accounts")
-    .select("id")
-    .eq("user_id", userId)
-    .limit(1)
-    .maybeSingle();
+  if (connected === "1") {
+    redirect("/login?step=persona");
+  }
 
-  const { connected } = await searchParams;
+  if (error) {
+    redirect(`/login?step=onboard&panel=connect&error=${encodeURIComponent(error)}`);
+  }
 
-  if (gmailAccount && !connected) {
+  const accounts = await listConnectedGmail(session.user.id);
+  if (accounts.length > 0) {
     redirect("/chat");
   }
 
-  // Determine phase based on query params
-  const startPhase = connected === "1" ? "indexing" : "connect";
-
-  return (
-    <OnboardingFlow
-      email={session.user.email ?? ""}
-      startPhase={startPhase}
-    />
-  );
+  redirect("/login?step=onboard");
 }

@@ -32,7 +32,7 @@ export type ChatState = {
 const thinkingLevelSchema = z.enum(["low", "medium", "high"]);
 
 async function loadMessages(conversationId: string): Promise<MessageRow[]> {
-  const { data } = await getSupabase()
+  const { data } = await (await getSupabase())
     .from("conversation_messages")
     .select("id, role, content, metadata, created_at")
     .eq("conversation_id", conversationId)
@@ -45,7 +45,7 @@ async function ensureConversation(
   conversationId: string | null,
   title: string,
 ): Promise<string> {
-  const db = getSupabase();
+  const db = (await getSupabase());
   if (conversationId) {
     const { data } = await db
       .from("conversations")
@@ -67,7 +67,7 @@ async function ownedConversation(
   userId: string,
   conversationId: string,
 ): Promise<boolean> {
-  const { data } = await getSupabase()
+  const { data } = await (await getSupabase())
     .from("conversations")
     .select("id")
     .eq("id", conversationId)
@@ -91,7 +91,7 @@ function errorText(e: unknown): string {
 }
 
 async function touchConversation(conversationId: string): Promise<void> {
-  await getSupabase()
+  await (await getSupabase())
     .from("conversations")
     .update({ updated_at: new Date().toISOString() })
     .eq("id", conversationId);
@@ -122,7 +122,7 @@ export async function sendMessage(
     };
   }
 
-  const db = getSupabase();
+  const db = (await getSupabase());
   const userId = session.user.id;
   const convId = await ensureConversation(userId, conversationId, trimmed.slice(0, 50));
 
@@ -165,7 +165,7 @@ export async function confirmPlan(
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const db = getSupabase();
+  const db = (await getSupabase());
   const userId = session.user.id;
 
   if (!(await ownedConversation(userId, conversationId))) {
@@ -242,7 +242,7 @@ export async function cancelPlan(
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const db = getSupabase();
+  const db = (await getSupabase());
   const userId = session.user.id;
 
   if (!(await ownedConversation(userId, conversationId))) {

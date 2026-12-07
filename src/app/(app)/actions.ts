@@ -1,7 +1,10 @@
 "use server";
 
-import { signOut } from "@/auth";
+import { redirect } from "next/navigation";
+import { getSupabase } from "@/lib/supabase";
 
 export async function logOut() {
-  await signOut({ redirectTo: "/" });
+  const supabase = await getSupabase();
+  await supabase.auth.signOut();
+  redirect("/");
 }

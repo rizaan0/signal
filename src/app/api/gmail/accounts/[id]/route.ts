@@ -15,7 +15,7 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const db = getSupabase();
+  const db = (await getSupabase());
   const { data: account, error: readError } = await db
     .from("gmail_accounts")
     .select("id, access_token, refresh_token, is_primary")

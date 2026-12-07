@@ -52,7 +52,7 @@ export async function PATCH(req: NextRequest) {
     row.notify_approval_needed = patch.notifyApprovalNeeded;
   }
 
-  const { error } = await getSupabase()
+  const { error } = await (await getSupabase())
     .from("user_preferences")
     .upsert(row, { onConflict: "user_id" });
 
