@@ -30,23 +30,103 @@ export type GmailAccountRow = {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function clientId() {
-  return process.env.AUTH_GOOGLE_ID ?? process.env.GOOGLE_CLIENT_ID ?? "";
+  return process.env.GOOGLE_CLIENT_ID ?? "";
 }
 function clientSecret() {
-  return process.env.AUTH_GOOGLE_SECRET ?? process.env.GOOGLE_CLIENT_SECRET ?? "";
+  return process.env.GOOGLE_CLIENT_SECRET ?? "";
 }
 export function gmailCallbackUrl() {
-  const base =
-    process.env.AUTH_URL ??
-    process.env.NEXTAUTH_URL ??
-    "http://localhost:3000";
+  const base = "http://localhost:3000";
   return `${base}/api/gmail/callback`;
 }
 
 // ─── Connected Google auth (Gmail + Calendar share these tokens) ─────────────
 
+type StoredGmail = {
+  email?: string;
+  access_token?: string | null;
+  refresh_token?: string | null;
+  expires_at?: string | null;
+};
+
+function storedGmail(value: unknown): StoredGmail | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as StoredGmail;
+  return typeof row.email === "string" && row.email ? row : null;
+}
+
+async function readStoredGmail(db: Awaited<ReturnType<typeof getSupabase>>, userId: string) {
+  const { data } = await db.auth.getUser();
+  if (!data.user || data.user.id !== userId) return null;
+  return storedGmail(data.user.user_metadata?.signal_gmail);
+}
+
+export async function listConnectedGmail(userId: string) {
+  const db = (await getSupabase());
+  const { data } = await db
+    .from("gmail_accounts")
+    .select("id, email, is_primary, created_at")
+    .eq("user_id", userId)
+    .order("is_primary", { ascending: false });
+  if (data?.length) return data;
+
+  const stored = await readStoredGmail(db, userId);
+  if (!stored?.email) return [];
+  return [
+    {
+      id: "metadata",
+      email: stored.email,
+      is_primary: true,
+      created_at: new Date().toISOString(),
+    },
+  ];
+}
+
+export async function persistGmailConnection(input: {
+  userId: string;
+  email: string;
+  accessToken: string | null;
+  refreshToken: string | null;
+  expiresAt: string | null;
+}) {
+  const db = (await getSupabase());
+  const stored = await readStoredGmail(db, input.userId);
+  const refreshToken = input.refreshToken
+    ? encryptToken(input.refreshToken)
+    : stored?.refresh_token ?? null;
+  const row = {
+    user_id: input.userId,
+    email: input.email,
+    access_token: encryptToken(input.accessToken),
+    refresh_token: refreshToken,
+    expires_at: input.expiresAt,
+    is_primary: true,
+    updated_at: new Date().toISOString(),
+  };
+
+  await db.from("users").upsert(
+    { id: input.userId, email: input.email },
+    { onConflict: "id" },
+  );
+  const { error } = await db.from("gmail_accounts").upsert(row, { onConflict: "user_id,email" });
+  if (!error) return;
+
+  // The anon key cannot write gmail_accounts until the row-level policy exists.
+  const { error: metaError } = await db.auth.updateUser({
+    data: {
+      signal_gmail: {
+        email: input.email,
+        access_token: row.access_token,
+        refresh_token: row.refresh_token,
+        expires_at: input.expiresAt,
+      },
+    },
+  });
+  if (metaError) throw new Error(error.message);
+}
+
 export async function getConnectedGoogleAuth(userId: string, accountEmail?: string) {
-  const db = getSupabase();
+  const db = (await getSupabase());
 
   let q = db
     .from("gmail_accounts")
@@ -58,10 +138,22 @@ export async function getConnectedGoogleAuth(userId: string, accountEmail?: stri
 
   const { data, error } = await q.maybeSingle();
   if (error) throw error;
-  if (!data)
-    throw new GmailError("no_account", "No Gmail account connected. Complete onboarding first.");
 
-  const account = data as GmailAccountRow;
+  const stored = data ? null : await readStoredGmail(db, userId);
+  const account = (data ??
+    (stored?.email && (!accountEmail || stored.email === accountEmail)
+      ? {
+          id: "metadata",
+          user_id: userId,
+          email: stored.email,
+          access_token: stored.access_token ?? null,
+          refresh_token: stored.refresh_token ?? null,
+          expires_at: stored.expires_at ?? null,
+          is_primary: true,
+        }
+      : null)) as GmailAccountRow | null;
+  if (!account)
+    throw new GmailError("no_account", "No Gmail account connected. Complete onboarding first.");
   const accessToken = decryptToken(account.access_token);
   const refreshToken = decryptToken(account.refresh_token);
 
@@ -81,16 +173,31 @@ export async function getConnectedGoogleAuth(userId: string, accountEmail?: stri
     if (Date.now() > expiresAt - 5 * 60 * 1000) {
       const { credentials } = await oauth2.refreshAccessToken();
       oauth2.setCredentials(credentials);
-      await db
-        .from("gmail_accounts")
-        .update({
-          access_token: encryptToken(credentials.access_token ?? null),
-          expires_at: credentials.expiry_date
-            ? new Date(credentials.expiry_date).toISOString()
-            : null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", account.id);
+      const nextToken = encryptToken(credentials.access_token ?? null);
+      const nextExpiry = credentials.expiry_date
+        ? new Date(credentials.expiry_date).toISOString()
+        : null;
+      if (account.id === "metadata") {
+        await db.auth.updateUser({
+          data: {
+            signal_gmail: {
+              email: account.email,
+              access_token: nextToken,
+              refresh_token: account.refresh_token,
+              expires_at: nextExpiry,
+            },
+          },
+        });
+      } else {
+        await db
+          .from("gmail_accounts")
+          .update({
+            access_token: nextToken,
+            expires_at: nextExpiry,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", account.id);
+      }
     }
   }
 

@@ -1,6 +1,5 @@
 "use server";
 
-import { compare, hash } from "bcryptjs";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { getSupabase } from "@/lib/supabase";
@@ -22,12 +21,14 @@ export async function saveDisplayName(
   const parsed = nameSchema.safeParse(formData.get("name"));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const { error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { error } = await supabase
     .from("users")
     .update({ name: parsed.data })
     .eq("id", session.user.id);
 
   if (error) return { error: error.message };
+  await supabase.auth.updateUser({ data: { name: parsed.data, full_name: parsed.data } });
   return { success: "Display name updated." };
 }
 
@@ -54,26 +55,22 @@ export async function changePassword(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const db = getSupabase();
-  const { data: user, error: readError } = await db
-    .from("users")
-    .select("password_hash")
-    .eq("id", session.user.id)
-    .maybeSingle();
+  const supabase = await getSupabase();
+  const { data: authData, error: readError } = await supabase.auth.getUser();
+  if (readError || !authData.user?.email) return { error: "Your session expired. Sign in again." };
 
-  if (readError) return { error: readError.message };
-  if (!user?.password_hash) {
+  const hasPassword = authData.user.identities?.some((identity) => identity.provider === "email");
+  if (!hasPassword) {
     return { error: "Password changes are unavailable for Google-only accounts." };
   }
-  if (!(await compare(parsed.data.currentPassword, user.password_hash))) {
-    return { error: "Current password is incorrect." };
-  }
 
-  const { error } = await db
-    .from("users")
-    .update({ password_hash: await hash(parsed.data.newPassword, 10) })
-    .eq("id", session.user.id);
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: authData.user.email,
+    password: parsed.data.currentPassword,
+  });
+  if (signInError) return { error: "Current password is incorrect." };
 
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.newPassword });
   if (error) return { error: error.message };
   return { success: "Password updated." };
 }
@@ -88,7 +85,7 @@ export async function deleteAllConversations(
     return { error: "Type DELETE to confirm." };
   }
 
-  const { error } = await getSupabase()
+  const { error } = await (await getSupabase())
     .from("conversations")
     .delete()
     .eq("user_id", session.user.id);

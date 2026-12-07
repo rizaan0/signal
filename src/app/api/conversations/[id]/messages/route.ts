@@ -14,7 +14,7 @@ export async function GET(
   }
 
   const { id } = await params;
-  const db = getSupabase();
+  const db = (await getSupabase());
 
   // Verify ownership
   const { data: conv } = await db

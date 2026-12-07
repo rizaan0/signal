@@ -17,8 +17,8 @@ const SCOPES = [
 ];
 
 function hmacSecret() {
-  const s = process.env.GMAIL_OAUTH_HMAC_SECRET;
-  if (!s) throw new Error("GMAIL_OAUTH_HMAC_SECRET is not set");
+  const s = process.env.GOOGLE_CLIENT_SECRET;
+  if (!s) throw new Error("GOOGLE_CLIENT_SECRET is not set");
   return s;
 }
 
@@ -33,8 +33,8 @@ export async function POST() {
   const state = `${nonce}.${sig}`;
 
   const oauth2 = new google.auth.OAuth2(
-    process.env.AUTH_GOOGLE_ID ?? process.env.GOOGLE_CLIENT_ID,
-    process.env.AUTH_GOOGLE_SECRET ?? process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
     gmailCallbackUrl(),
   );
 

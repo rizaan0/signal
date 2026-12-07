@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   }
 
   const search = (req.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 100);
-  const db = getSupabase();
+  const db = (await getSupabase());
   const { data, error } = await db
     .from("conversations")
     .select("id, title, created_at, updated_at")
@@ -59,7 +59,7 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data, error } = await getSupabase()
+  const { data, error } = await (await getSupabase())
     .from("conversations")
     .insert({ user_id: session.user.id, title: "New conversation" })
     .select("id, title, created_at, updated_at")

@@ -13,7 +13,7 @@ const messageIdsSchema = z.object({
 });
 
 export async function checkRateLimit(userId: string): Promise<void> {
-  const db = getSupabase();
+  const db = (await getSupabase());
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   try {
     const { count } = await db
@@ -37,7 +37,7 @@ export async function writeAuditLog(
   runId: string,
 ): Promise<void> {
   try {
-    await getSupabase().from("audit_logs").insert({
+    await (await getSupabase()).from("audit_logs").insert({
       user_id: userId,
       gmail_account_id: accountId,
       action,

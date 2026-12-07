@@ -1,42 +1,47 @@
 "use server";
 
-import { AuthError } from "next-auth";
-import { signIn } from "@/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { safeCallbackUrl } from "@/lib/callback-url";
-import { isRedirectError, toUserDbError } from "@/lib/db-errors";
+import { getSupabase } from "@/lib/supabase";
+
+async function origin() {
+  const headerStore = await headers();
+  return headerStore.get("origin") ?? `http://${headerStore.get("host") ?? "localhost:3000"}`;
+}
 
 export async function loginWithCredentials(
   _prev: { error?: string } | null,
   formData: FormData,
 ) {
   const callbackUrl = safeCallbackUrl(formData.get("callbackUrl"));
+  const supabase = await getSupabase();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+  });
 
-  try {
-    await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirectTo: callbackUrl,
-    });
-  } catch (error) {
-    if (isRedirectError(error)) throw error;
-    if (error instanceof AuthError) {
-      const cause =
-        "cause" in error && error.cause instanceof Error
-          ? error.cause.message
-          : "";
-      if (/Missing |Could not find the table/i.test(cause)) {
-        return { error: toUserDbError(error.cause) };
-      }
-      return { error: "Invalid email or password." };
-    }
-    return { error: toUserDbError(error) };
+  if (error) {
+    return { error: "Invalid email or password." };
   }
 
-  return null;
+  redirect(callbackUrl);
 }
 
 export async function loginWithGoogle(formData: FormData) {
-  await signIn("google", {
-    redirectTo: safeCallbackUrl(formData.get("callbackUrl")),
+  const callbackUrl = safeCallbackUrl(formData.get("callbackUrl"));
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(callbackUrl)}`,
+    },
   });
+
+  if (error || !data.url) {
+    const message = error?.message ?? "Google sign-in failed";
+    redirect(`/login?error=${encodeURIComponent(message)}`);
+  }
+
+  redirect(data.url);
 }

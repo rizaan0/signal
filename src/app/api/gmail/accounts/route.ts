@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data, error } = await getSupabase()
+  const { data, error } = await (await getSupabase())
     .from("gmail_accounts")
     .select("id, email, is_primary, created_at")
     .eq("user_id", session.user.id)

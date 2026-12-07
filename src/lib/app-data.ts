@@ -44,23 +44,25 @@ export async function getAppUser(
   userId: string,
   fallback: { name?: string | null; email?: string | null; image?: string | null },
 ): Promise<AppUser> {
-  const { data } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data } = await supabase
     .from("users")
-    .select("id, name, email, image, password_hash")
+    .select("id, name, email, image")
     .eq("id", userId)
     .maybeSingle();
+  const { data: authData } = await supabase.auth.getUser();
 
   return {
     id: userId,
     name: data?.name?.trim() || fallback.name?.trim() || fallback.email?.split("@")[0] || "Signal user",
     email: data?.email || fallback.email || "",
     image: data?.image || fallback.image || null,
-    hasPassword: Boolean(data?.password_hash),
+    hasPassword: authData.user?.identities?.some((identity) => identity.provider === "email") ?? false,
   };
 }
 
 export async function getUserPreferences(userId: string): Promise<UserPreferences> {
-  const { data, error } = await getSupabase()
+  const { data, error } = await (await getSupabase())
     .from("user_preferences")
     .select("theme, default_thinking_level, notify_agent_completion, notify_approval_needed")
     .eq("user_id", userId)
@@ -80,7 +82,7 @@ export async function listConversations(
   userId: string,
   limit = 20,
 ): Promise<ConversationSummary[]> {
-  const { data } = await getSupabase()
+  const { data } = await (await getSupabase())
     .from("conversations")
     .select("id, title, created_at, updated_at")
     .eq("user_id", userId)

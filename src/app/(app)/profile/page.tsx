@@ -10,7 +10,7 @@ export default async function ProfilePage() {
 
   const [user, accountResult] = await Promise.all([
     getAppUser(session.user.id, session.user),
-    getSupabase()
+    (await getSupabase())
       .from("gmail_accounts")
       .select("id, email, is_primary")
       .eq("user_id", session.user.id)

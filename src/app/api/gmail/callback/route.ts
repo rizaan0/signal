@@ -2,15 +2,13 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { google } from "googleapis";
 import { auth } from "@/auth";
-import { getSupabase } from "@/lib/supabase";
-import { gmailCallbackUrl } from "@/lib/gmail";
-import { encryptToken } from "@/lib/token-crypto";
+import { gmailCallbackUrl, persistGmailConnection } from "@/lib/gmail";
 
 export const runtime = "nodejs";
 
 function hmacSecret() {
-  const s = process.env.GMAIL_OAUTH_HMAC_SECRET;
-  if (!s) throw new Error("GMAIL_OAUTH_HMAC_SECRET is not set");
+  const s = process.env.GOOGLE_CLIENT_SECRET;
+  if (!s) throw new Error("GOOGLE_CLIENT_SECRET is not set");
   return s;
 }
 
@@ -51,8 +49,8 @@ export async function GET(req: NextRequest) {
   }
 
   const oauth2 = new google.auth.OAuth2(
-    process.env.AUTH_GOOGLE_ID ?? process.env.GOOGLE_CLIENT_ID,
-    process.env.AUTH_GOOGLE_SECRET ?? process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
     gmailCallbackUrl(),
   );
 
@@ -70,39 +68,20 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const db = getSupabase();
-  const userId = session.user.id;
-
-  const { data: existing } = await db
-    .from("gmail_accounts")
-    .select("id, is_primary, refresh_token")
-    .eq("user_id", userId)
-    .eq("email", email)
-    .maybeSingle();
-
-  const { data: primary } = await db
-    .from("gmail_accounts")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("is_primary", true)
-    .maybeSingle();
-
-  await db.from("gmail_accounts").upsert(
-    {
-      user_id: userId,
+  try {
+    await persistGmailConnection({
+      userId: session.user.id,
       email,
-      access_token: encryptToken(tokens.access_token ?? null),
-      refresh_token: tokens.refresh_token
-        ? encryptToken(tokens.refresh_token)
-        : existing?.refresh_token ?? encryptToken(null),
-      expires_at: tokens.expiry_date
-        ? new Date(tokens.expiry_date).toISOString()
-        : null,
-      is_primary: existing?.is_primary ?? !primary,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id,email" },
-  );
+      accessToken: tokens.access_token ?? null,
+      refreshToken: tokens.refresh_token ?? null,
+      expiresAt: tokens.expiry_date ? new Date(tokens.expiry_date).toISOString() : null,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Couldn't save the Gmail connection.";
+    return NextResponse.redirect(
+      new URL(`/login?step=onboard&panel=connect&error=${encodeURIComponent(message)}`, req.nextUrl.origin),
+    );
+  }
 
   return NextResponse.redirect(
     new URL("/onboarding?connected=1", req.nextUrl.origin),

@@ -27,7 +27,7 @@ export function toUserDbError(error: unknown): string {
       : "";
 
   if (message.startsWith("Missing ")) {
-    return "Database is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.";
+    return "Database is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.";
   }
   if (code === "PGRST205" || /Could not find the table/i.test(message)) {
     return "Database tables are missing. In the Supabase SQL editor, run supabase/migrations/0001_init.sql then 0002_audit_logs.sql.";

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { safeCallbackUrl } from "@/lib/callback-url";
 import { isUsersTableReady } from "@/lib/supabase";
+import { AuthFrame, AuthTitle, AuthWordmark } from "@/components/auth-frame";
 import { RegisterForm } from "./register-form";
 
 export default async function RegisterPage({
@@ -32,7 +33,7 @@ export default async function RegisterPage({
     tablesReady = false;
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL ?? "";
+  const supabaseUrl = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   let projectRef = "";
   try {
     projectRef = new URL(supabaseUrl).hostname.split(".")[0] ?? "";
@@ -44,13 +45,10 @@ export default async function RegisterPage({
     : await readFile(join(process.cwd(), "supabase/setup.sql"), "utf8");
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Start with Google or email and password.
-        </p>
-      </div>
+    <AuthFrame panel="autopilot">
+      <AuthWordmark />
+      <AuthTitle>Create your account.</AuthTitle>
+      <p className="mt-3 text-[13px] text-[#8d8d8d]">Start with Google or email and password.</p>
       <RegisterForm
         callbackUrl={next}
         tablesReady={tablesReady}
@@ -61,12 +59,12 @@ export default async function RegisterPage({
             : "https://supabase.com/dashboard"
         }
       />
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-4 text-center text-[13px] text-[#8a8a92]">
         Already have an account?{" "}
-        <Link href={`/login?callbackUrl=${encodeURIComponent(next)}`} className="underline">
+        <Link href={`/login?callbackUrl=${encodeURIComponent(next)}`} className="text-[#1a8ef2]">
           Sign in
         </Link>
       </p>
-    </main>
+    </AuthFrame>
   );
 }
