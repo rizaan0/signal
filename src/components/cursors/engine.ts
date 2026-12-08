@@ -142,7 +142,7 @@ export class FlyingCursors {
   }
 
   private layout() {
-    this.scale = Math.max(1, this.host.clientWidth / DESIGN_WIDTH);
+    this.scale = this.host.clientWidth / DESIGN_WIDTH;
     const w = this.host.clientWidth / this.scale;
     const h = this.host.clientHeight / this.scale;
     if (!w || !h) return;
