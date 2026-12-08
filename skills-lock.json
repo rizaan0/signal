@@ -1,71 +1,85 @@
 {
-  "version": 1,
   "skills": {
     "better-accessibility": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-accessibility/SKILL.md",
-      "computedHash": "6b7ce68b54e8899f2678d47b0cc772c4aeb9ce178a2eec93c945948c1b044f19"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "better-colors": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-colors/SKILL.md",
-      "computedHash": "47c25cca097d0993190ca12b416ec0be08429d8086d99adcac4621aa0e1f110f"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "better-interface": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-interface/SKILL.md",
-      "computedHash": "c7a2c30c0b13709b2fa7e4210eef55907d8887017c15ea43478752db4f935fbf"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "better-layout": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-layout/SKILL.md",
-      "computedHash": "c8d251ca0542cd92996b70d86d573e3972ba99fd23f5161d0b3ddf642516802e"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "better-typography": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-typography/SKILL.md",
-      "computedHash": "3fb90fed3aeb57a6a545be4e4f285f0d1babdaff9644ec3526857437481747a1"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "better-ui": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-ui/SKILL.md",
-      "computedHash": "907e6137d2019fe2b7de2357246ad8041d1b8318ba5c085cd0cb560ebb97025a"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "better-writing": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/better-writing/SKILL.md",
-      "computedHash": "a66da2a345b8e0c220841665c261cc9776c293fdb5d22f5165a98d0e7c790841"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "break": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/break/SKILL.md",
-      "computedHash": "908cb0db20a827e5e4862e700a8cb000d0979c8938b224f5f5e699b096d3e094"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "cursors": {
+      "computedHash": "39808abe5fe22cc5f455359bca4e93f5fb96a37c77eb264dc85c2b67985144ca",
+      "source": "design.how",
+      "sourceType": "well-known",
+      "sourceUrl": "https://design.how/vault/cursors",
+      "wellKnownDigest": "sha256:2bc1de780aa7edd69ce4ed4ed8215ee13484f976736539551cf3ed831866dfcf"
     },
     "explain-interface": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/explain-interface/SKILL.md",
-      "computedHash": "e30c30938fce98dcf8156c083f89b8015e3042f460bb9228dedeac8e4a8df557"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     },
     "interface-review": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/interface-review/SKILL.md",
-      "computedHash": "e8575144eb155448757a82a3b89825c87045a85ca2ed3bd9131c53fc9682c8a5"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "orbit": {
+      "computedHash": "5ff917c7446ee742bf2dd34332189f9ecf9ca9adde822bcd74fe7941dc0b4049",
+      "source": "design.how",
+      "sourceType": "well-known",
+      "sourceUrl": "https://design.how/vault/orbit",
+      "wellKnownDigest": "sha256:9ea63c932a086715f6c75f35fbda41db2ff38d83c2960d9c20e1170490e6a71e"
     },
     "variant": {
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/variant/SKILL.md",
-      "computedHash": "9d6d18d4305ff7f46e2120c05596986800780fee069ac978c94d60b587cb80cc"
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
