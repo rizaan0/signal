@@ -38,11 +38,11 @@ export default function CursorsCard({className}: {className?: string}) {
     role="img"
     aria-label={`The word ${WORD} in frosted glass, with three labelled collaborator cursors flying around it.`}
     className={className}
-    style={{position: 'relative', width: '100%', height: '100%', overflow: 'visible', userSelect: 'none', background: GROUND}}
+    style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', overflow: 'visible', userSelect: 'none', background: GROUND}}
   >
     <div
       ref={frame}
-      style={{position: 'absolute', left: '50%', top: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'min(1100px, 100%)', aspectRatio: '1344 / 620', transform: 'translate(-50%, -50%)', containerType: 'size'}}
+      style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'min(1100px, 100%)', aspectRatio: '1344 / 620', containerType: 'size'}}
     >
       <FrostedWord ground={GROUND} ink={INK} style={{zIndex: 0, fontFamily: WORD_FONT, fontSize: 'clamp(32px, 11cqw, 200px)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-0.02em'}}>{WORD}</FrostedWord>
       <div ref={stage} aria-hidden style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}/>

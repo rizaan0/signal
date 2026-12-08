@@ -206,9 +206,7 @@ export class FlyingCursors {
       const sx = (node.x * this.scale).toFixed(1);
       const sy = (node.y * this.scale).toFixed(1);
       node.root.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${this.scale})`;
-      // The vault tunes the blush at the 600px design size. Scaling it with the
-      // wide landing card turns that tint into a cloud across the page.
-      node.blush.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(1)`;
+      node.blush.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${this.scale})`;
     }
   }
 
