@@ -1,128 +1,65 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import CursorsCard from "@/components/cursors/card";
-import OrbitCard from "@/components/orbit/card";
 
-const SPIN_MS = 2220;
-const ZOOM_MS = 1280;
-
-type Phase = "globe" | "zoom" | "card";
-
-function easeInOut(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-}
-
-function clamp01(t: number) {
-  return Math.max(0, Math.min(1, t));
-}
+// Human Delta --hd-border-subtle, composited on white as #ebec ef.
+const RULE =
+  "color-mix(in srgb, color-mix(in srgb, #182e5f 10%, #efefef) 55%, transparent)";
+const GLOW = "0 0 6px #182e5f14";
 
 export function LandingIntro() {
-  const [phase, setPhase] = useState<Phase>("globe");
-  const globeRef = useRef<HTMLDivElement>(null);
-  const haloRef = useRef<HTMLDivElement>(null);
-  const veilRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setPhase("card");
-      return;
-    }
-    const zoom = window.setTimeout(() => setPhase("zoom"), SPIN_MS);
-    return () => window.clearTimeout(zoom);
-  }, []);
+  useLayoutEffect(() => {
+    const el = slot.current;
+    if (!el) return;
 
-  useEffect(() => {
-    if (phase !== "zoom") return;
-    const start = performance.now();
-    let raf = 0;
-
-    const frame = (now: number) => {
-      const t = clamp01((now - start) / ZOOM_MS);
-      const e = easeInOut(t);
-      const globe = globeRef.current;
-      const halo = haloRef.current;
-      const veil = veilRef.current;
-      const card = cardRef.current;
-
-      if (globe) {
-        globe.style.transform = `scale(${1 + 7.2 * e})`;
-        globe.style.opacity = String(1 - clamp01((t - 0.34) / 0.28));
-      }
-      if (halo) {
-        const bloom = 0.08 + 0.08 * clamp01(t / 0.4);
-        const fade = 1 - clamp01((t - 0.72) / 0.28);
-        halo.style.transform = `translate(-50%, -50%) scale(${1 + 1.4 * e})`;
-        halo.style.opacity = String(bloom * fade);
-      }
-      if (veil) {
-        const cover = clamp01((t - 0.28) / 0.34);
-        const clear = clamp01((t - 0.7) / 0.3);
-        veil.style.transform = `scale(${0.35 + 2.4 * e})`;
-        veil.style.opacity = String(cover * (1 - clear));
-      }
-      if (card) {
-        card.style.opacity = String(clamp01((t - 0.6) / 0.26));
-      }
-
-      if (t < 1) raf = requestAnimationFrame(frame);
-      else setPhase("card");
+    const align = () => {
+      const word = [...el.querySelectorAll("span")].find(
+        (node) => getComputedStyle(node).zIndex === "10",
+      );
+      if (!word) return;
+      const shift = (el.clientWidth - word.getBoundingClientRect().width) / 2;
+      el.style.marginInlineStart = `${-shift}px`;
     };
 
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [phase]);
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(el);
+    const mutations = new MutationObserver(align);
+    mutations.observe(el, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, []);
 
   return (
-    <main className="relative h-dvh overflow-hidden bg-[#fdfdfd]">
-      <div
-        ref={cardRef}
-        className="absolute inset-0"
-        style={{ opacity: phase === "card" ? 1 : 0 }}
-      >
-        {phase !== "globe" ? <CursorsCard /> : null}
-      </div>
-
-      {phase !== "card" ? (
-        <>
-          <div
-            ref={globeRef}
-            className="absolute inset-0"
-            style={{
-              pointerEvents: phase === "globe" ? "auto" : "none",
-              transformOrigin: "center center",
-            }}
-          >
-            <OrbitCard />
+    <main className="flex h-dvh flex-col overflow-hidden bg-white">
+      <header className="relative h-[68px] shrink-0 overflow-hidden">
+        <div
+          className="mx-auto flex h-full max-w-[1100px] items-center border-x px-5 py-4"
+          style={{ borderColor: RULE }}
+        >
+          <div ref={slot} className="h-full w-[200px]">
+            <CursorsCard />
           </div>
-          <div
-            ref={haloRef}
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 size-[min(14vw,120px)]"
-            style={{
-              opacity: 0.08,
-              transform: "translate(-50%, -50%)",
-              background:
-                "radial-gradient(circle, rgba(253,253,253,0) 0% 46%, rgba(119,40,219,0.08) 64%, rgba(253,253,253,0) 82%)",
-              filter: "blur(16px)",
-            }}
-          />
-          <div
-            ref={veilRef}
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              opacity: 0,
-              transform: "scale(0.18)",
-              transformOrigin: "center center",
-              background:
-                "radial-gradient(circle at center, #fdfdfd 0%, #f7f6f8 34%, rgba(253,253,253,0.96) 56%, rgba(253,253,253,0) 72%)",
-            }}
-          />
-        </>
-      ) : null}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 h-px" style={{ background: RULE }} />
+      </header>
+      <div className="relative min-h-0 flex-1">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-6 w-px md:left-16"
+          style={{ background: RULE, boxShadow: GLOW }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-6 w-px md:right-16"
+          style={{ background: RULE, boxShadow: GLOW }}
+        />
+      </div>
     </main>
   );
 }
