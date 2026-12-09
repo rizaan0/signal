@@ -59,6 +59,33 @@ export function LandingIntro() {
           className="pointer-events-none absolute inset-y-0 right-6 w-px md:right-16"
           style={{ background: RULE, boxShadow: GLOW }}
         />
+        <div className="mx-auto flex h-full max-w-[1100px] items-center justify-center px-8">
+          <section aria-labelledby="integrates-heading" className="flex flex-col items-center">
+            <p id="integrates-heading" className="text-sm leading-5 text-secondary">
+              Integrates with
+            </p>
+            <ul className="mt-6 flex items-center gap-12 sm:gap-16">
+              <li>
+                <img
+                  src="/integrations/gmail.png"
+                  alt="Gmail"
+                  width={72}
+                  height={72}
+                  className="size-16 sm:size-[72px]"
+                />
+              </li>
+              <li>
+                <img
+                  src="/integrations/calendar.png"
+                  alt="Google Calendar"
+                  width={72}
+                  height={72}
+                  className="size-16 sm:size-[72px]"
+                />
+              </li>
+            </ul>
+          </section>
+        </div>
       </div>
     </main>
   );
