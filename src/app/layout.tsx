@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Signal",
   description: "Natural-language Gmail agent",
+  icons: { icon: "/logo.png", apple: "/logo.png" },
 };
 
 const themeScript = `
