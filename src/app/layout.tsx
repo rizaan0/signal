@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Inter_Tight, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,6 +14,12 @@ const geistMono = Geist_Mono({
 
 const navGrotesk = Schibsted_Grotesk({
   variable: "--font-nav",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+const heroGrotesk = Inter_Tight({
+  variable: "--font-hero",
   subsets: ["latin"],
   weight: ["400", "500"],
 });
@@ -40,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${navGrotesk.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${navGrotesk.variable} ${heroGrotesk.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
