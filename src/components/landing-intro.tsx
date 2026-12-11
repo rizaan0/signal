@@ -179,6 +179,20 @@ export function LandingIntro() {
           <SignalLockup />
         </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 top-[68px] bottom-20 z-10 flex items-center justify-center px-4">
+        <section className="intro-ui flex w-[min(1146px,100%)] flex-col items-center text-center text-white">
+          <h1
+            className="font-[family-name:var(--font-hero)] leading-[0.96] font-normal tracking-[-0.015em] whitespace-nowrap"
+            style={{ fontSize: "calc(1.09 * clamp(42px, min(13.2vw, 48svh - 129.6px), 191.803px))" }}
+          >
+            <span className="block">A smarter</span>
+            <span className="block">way to inbox</span>
+          </h1>
+          <p className="mt-[clamp(28px,6vh,88px)] text-[18px] leading-[calc(24/18)] font-normal">
+            The intelligent workspace for modern email.
+          </p>
+        </section>
+      </div>
       <div
         ref={lockupRef}
         className="intro-mark pointer-events-none absolute z-20 flex items-center gap-[0.22em] font-[family-name:var(--font-nav)] text-base leading-none text-white"
@@ -187,7 +201,7 @@ export function LandingIntro() {
       </div>
       <header className="intro-borders relative z-10 h-[68px] shrink-0 overflow-hidden">
         <div
-          className="mx-auto flex h-full max-w-[1100px] items-center border-x ps-8 pe-5"
+          className="mx-auto flex h-full max-w-[1100px] items-center border-x ps-6 pe-4 sm:ps-8 sm:pe-5"
           style={{ borderColor: RULE }}
         >
           <div
@@ -199,7 +213,7 @@ export function LandingIntro() {
           </div>
           <nav
             aria-label="Primary"
-            className="intro-ui ms-auto flex items-center gap-6 font-[family-name:var(--font-nav)] text-base leading-none text-white"
+            className="intro-ui ms-auto flex items-center gap-4 font-[family-name:var(--font-nav)] text-base leading-none text-white sm:gap-6"
           >
             <Link
               href="/"
@@ -215,7 +229,7 @@ export function LandingIntro() {
             </Link>
             <Link
               href="/register"
-              className="ms-2 inline-flex h-10 items-center rounded-[2px] bg-white px-7 text-base font-medium whitespace-nowrap text-[#191b1f] transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:opacity-90 active:scale-[0.96]"
+              className="ms-1 inline-flex h-10 items-center rounded-[2px] bg-white px-5 text-base font-medium whitespace-nowrap text-[#191b1f] transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:opacity-90 active:scale-[0.96] sm:ms-2 sm:px-7"
             >
               Get started
             </Link>
@@ -235,7 +249,7 @@ export function LandingIntro() {
           style={{ background: RULE, boxShadow: GLOW }}
         />
       </div>
-      <div className="pointer-events-none absolute inset-x-0 top-[clamp(calc(50%+7rem),calc(50%+10rem),calc(100%-6.5rem))] z-10">
+      <div className="pointer-events-none absolute inset-x-0 top-auto bottom-8 z-10">
         <div className="mx-auto flex max-w-[1100px] justify-center px-8">
           <section aria-labelledby="integrates-heading" className="intro-ui flex flex-col items-center gap-3">
             <p id="integrates-heading" className="text-xs leading-4 font-normal text-white/70">
