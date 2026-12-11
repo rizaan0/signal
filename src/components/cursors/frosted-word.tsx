@@ -4,6 +4,11 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
+// Radii are fractions of the layer, so 50% already meets the straight edges.
+// The transparent stop sits inside that, and the corners of the box stay clear.
+const HALO =
+  "radial-gradient(ellipse 50% 50% at 50% 50%, #000 0%, #000 22%, transparent 58%)";
+
 export function FrostedWord({
   children,
   ground,
@@ -114,14 +119,11 @@ export function FrostedWord({
           style={{
             pointerEvents: "none",
             position: "absolute",
-            inset: "-4px -8px",
+            inset: "-28px -48px",
             background:
-              "linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.14) 38%, rgba(255,255,255,0.08) 62%, rgba(255,255,255,0.24) 100%)",
-            border: "1px solid rgba(0,0,0,0.06)",
-            borderTopColor: "rgba(255,255,255,0.75)",
-            borderRadius: "10px",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 1px rgba(0,0,0,0.05), inset 0 0 0 3px rgba(255,255,255,0.14), inset 0 0 0 4px rgba(0,0,0,0.045), inset 0 8px 16px rgba(255,255,255,0.18), 0 1px 3px rgba(0,0,0,0.07), 0 6px 16px rgba(0,0,0,0.07)",
+              "radial-gradient(ellipse 42% 40% at 50% 48%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 42%, transparent 72%)",
+            maskImage: HALO,
+            WebkitMaskImage: HALO,
           }}
         />
         <span
@@ -129,11 +131,12 @@ export function FrostedWord({
           style={{
             pointerEvents: "none",
             position: "absolute",
-            inset: "-4px -8px",
-            borderRadius: "10px",
+            inset: "-28px -48px",
             background:
-              "linear-gradient(180deg, rgba(255,255,255,0.7), transparent 12%)",
+              "radial-gradient(ellipse 36% 28% at 50% 34%, rgba(255,255,255,0.75), transparent 70%)",
             mixBlendMode: "overlay",
+            maskImage: HALO,
+            WebkitMaskImage: HALO,
           }}
         />
       </span>

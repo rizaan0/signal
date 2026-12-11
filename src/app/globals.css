@@ -489,3 +489,88 @@ dialog.on-white-surface[data-liquid-open="true"]::backdrop {
     scale: 1 !important;
   }
 }
+
+@keyframes intro-fade {
+  0% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+  100% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes intro-ui-hit {
+  0%,
+  99% {
+    pointer-events: none;
+  }
+  100% {
+    pointer-events: auto;
+  }
+}
+
+@keyframes intro-mark-move {
+  from {
+    transform: translate(var(--logo-x, 0px), var(--logo-y, 0px)) scale(var(--logo-scale, 1));
+  }
+  to {
+    transform: none;
+  }
+}
+
+.intro-shader,
+.intro-mark,
+.intro-borders,
+.intro-ui {
+  animation-name: intro-fade;
+  animation-duration: 800ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  animation-fill-mode: both;
+}
+
+.intro-shader,
+.intro-mark {
+  animation-delay: 0s;
+}
+
+.intro-mark {
+  transform-origin: center;
+  animation-name: intro-fade, intro-mark-move;
+  animation-duration: 800ms, 800ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1), cubic-bezier(0.2, 0, 0, 1);
+  animation-delay: 0s, 1.2s;
+  animation-fill-mode: both, both;
+}
+
+.intro-borders {
+  animation-delay: 1.2s;
+}
+
+.intro-ui {
+  animation-name: intro-fade, intro-ui-hit;
+  animation-duration: 800ms, 800ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1), linear;
+  animation-delay: 2.2s, 2.2s;
+  animation-fill-mode: both, both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-shader,
+  .intro-mark,
+  .intro-borders,
+  .intro-ui {
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .intro-ui {
+    pointer-events: auto !important;
+  }
+}
