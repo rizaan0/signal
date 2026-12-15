@@ -16,6 +16,10 @@ export default async function OnboardingPage({
     redirect("/login?step=persona");
   }
 
+  if (error === "access_denied") {
+    redirect("/login?step=persona&error=access_denied");
+  }
+
   if (error) {
     redirect(`/login?step=onboard&panel=connect&error=${encodeURIComponent(error)}`);
   }
