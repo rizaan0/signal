@@ -1,4 +1,5 @@
 import "server-only";
+import type { Persona } from "@/lib/persona";
 import { randomUUID } from "crypto";
 import {
   completeTurn,
@@ -65,16 +66,21 @@ export function displayRunText(run: AgentRun): string {
   return lastAssistantText(run.messages) || "Done.";
 }
 
-async function loop(userId: string, run: AgentRun): Promise<AgentRun> {
+async function loop(userId: string, run: AgentRun, persona?: Persona): Promise<AgentRun> {
   const tools = listToolDescriptors();
   const ctx = { userId, runId: run.id };
+  const style = persona
+    ? `\nWhen drafting email, prefer ${persona.length} sentences and ${
+        persona.greeting === "direct" ? "a direct opening" : `the greeting "${persona.greeting}"`
+      } unless the user requests otherwise.`
+    : "";
 
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const result = await completeTurn({
       messages: run.messages,
       tools,
       thinkingLevel: run.thinkingLevel,
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction: SYSTEM_INSTRUCTION + style,
     });
     const toolCalls = result.toolCalls ?? [];
 
@@ -143,6 +149,7 @@ async function loop(userId: string, run: AgentRun): Promise<AgentRun> {
 }
 
 export async function runAgent(opts: {
+  persona?: Persona;
   userId: string;
   history: AgentMessage[];
   thinkingLevel: ThinkingLevel;
@@ -153,10 +160,11 @@ export async function runAgent(opts: {
     messages: opts.history,
     thinkingLevel: opts.thinkingLevel,
   };
-  return loop(opts.userId, run);
+  return loop(opts.userId, run, opts.persona);
 }
 
 export async function resumeAgent(opts: {
+  persona?: Persona;
   userId: string;
   run: AgentRun;
 }): Promise<AgentRun> {
@@ -190,7 +198,7 @@ export async function resumeAgent(opts: {
 
   delete opts.run.pendingToolCall;
   opts.run.status = "done";
-  return loop(opts.userId, opts.run);
+  return loop(opts.userId, opts.run, opts.persona);
 }
 
 export function cancelRun(run: AgentRun): AgentRun {
