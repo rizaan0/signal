@@ -1,9 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  liquidIdle,
-  liquidLeave,
   liquidMorphTransition,
   liquidReducedTransition,
 } from "@/lib/liquid-motion";
@@ -21,21 +20,21 @@ export function LiquidPresence({
 }) {
   const reduceMotion = useReducedMotion();
   const transition = reduceMotion ? liquidReducedTransition : liquidMorphTransition;
+  const shown = useRef<string | null>(null);
+  const first = shown.current === null;
+  useEffect(() => {
+    shown.current = id;
+  }, [id]);
 
   return (
     <AnimatePresence mode={mode} initial={false}>
       <motion.div
         key={id}
         className={className}
-        initial={false}
-        animate={liquidIdle}
-        exit={
-          reduceMotion
-            ? { opacity: 0, transition: liquidReducedTransition }
-            : liquidLeave
-        }
+        initial={first || reduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition }}
         transition={transition}
-        style={{ transformOrigin: "50% 50%" }}
       >
         {children}
       </motion.div>
