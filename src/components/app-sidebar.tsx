@@ -59,9 +59,9 @@ export function AppSidebar({
         ) : null}
       </div>
 
-      <GlassButton asChild size="sidebar" tone="inverse" className="w-full">
-        <Link href="/chat" onClick={onNavigate} className="!text-white">
-          <PlusIcon className="size-4 text-white" strokeWidth={2} />
+      <GlassButton asChild size="nav" className="w-full">
+        <Link href="/chat" onClick={onNavigate} className="text-secondary">
+          <PlusIcon className="size-[1.1rem]" />
           New chat
         </Link>
       </GlassButton>
