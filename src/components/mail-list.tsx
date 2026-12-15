@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDownIcon, InboxIcon } from "@/components/icons";
+import { GlassButton } from "@/components/ui/glass-button";
+import { SquircleSurface } from "@/components/ui comp/skiper63";
 
 export type GmailAccount = {
   id: string;
@@ -44,13 +46,11 @@ export function MailList() {
         fetch(`/api/gmail/messages${suffix}`),
         fetch(`/api/gmail/stats${suffix}`),
       ]);
+      if (!messagesResponse.ok || !statsResponse.ok) throw new Error("Unable to refresh your inbox.");
       const messagesBody = (await messagesResponse.json()) as {
         messages?: GmailMessage[];
-        error?: string;
       };
-      const statsBody = (await statsResponse.json()) as InboxStats & { error?: string };
-      if (!messagesResponse.ok) throw new Error(messagesBody.error ?? "Unable to load messages.");
-      if (!statsResponse.ok) throw new Error(statsBody.error ?? "Unable to load inbox totals.");
+      const statsBody = (await statsResponse.json()) as InboxStats;
       setMessages(messagesBody.messages ?? []);
       setStats(statsBody);
     } catch (reason) {
@@ -92,7 +92,7 @@ export function MailList() {
     <div>
       <div className="flex flex-wrap items-center gap-3">
         {accounts.length > 1 ? (
-          <label className="flex items-center gap-2 text-sm text-secondary">
+          <label className="flex min-w-0 max-w-full items-center gap-2 text-sm text-secondary">
             Account
             <select
               value={account}
@@ -100,7 +100,7 @@ export function MailList() {
                 setAccount(event.target.value);
                 void loadInbox(event.target.value);
               }}
-              className="field min-h-10 py-1.5"
+              className="field min-h-10 min-w-0 py-1.5"
             >
               {accounts.map((item) => (
                 <option key={item.id} value={item.email}>{item.email}</option>
@@ -110,57 +110,58 @@ export function MailList() {
         ) : (
           <span className="text-sm text-secondary">{accounts[0]?.email}</span>
         )}
-        <button
+        <GlassButton
           type="button"
           onClick={() => void loadInbox(account || undefined)}
           disabled={loading}
-          className="button-secondary ms-auto"
+          size="sm"
+          radius="14px"
+          wrapperClassName="ms-auto"
         >
           {loading ? "Refreshing…" : "Refresh"}
-        </button>
+        </GlassButton>
       </div>
 
       {stats ? (
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <SquircleSurface
+          className="mt-5"
+          surfaceClassName="bg-white"
+          contentClassName="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4"
+          seedRadius={18}
+          blurValue={7}
+        >
           {[
             ["Messages", stats.messagesTotal],
             ["Unread", stats.messagesUnread],
             ["Threads", stats.threadsTotal],
             ["Unread threads", stats.threadsUnread],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-ui bg-elevated p-4">
-              <p className="text-xs text-tertiary">{label}</p>
-              <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+            <div key={label}>
+              <p className="text-[13px] text-secondary">{label}</p>
+              <p className="mt-1 font-[family-name:var(--font-hero)] text-2xl tabular-nums">{value.toLocaleString()}</p>
             </div>
           ))}
-        </div>
+        </SquircleSurface>
       ) : null}
 
-      <p role="alert" className="mt-3 min-h-5 text-sm text-danger">{error}</p>
+      {error && <p role="alert" className="mt-6 text-sm leading-6 text-secondary">{error}</p>}
       <p aria-live="polite" className="sr-only">
-        {loading ? "Loading inbox." : `Inbox loaded with ${messages.length} messages.`}
+        {loading ? "Loading inbox." : error ? "" : `Inbox loaded with ${messages.length} messages.`}
       </p>
 
-      <div className="mt-2 overflow-hidden rounded-2xl border border-ui bg-elevated">
+      <div className="mt-6">
         {loading && messages.length === 0 ? (
           <p className="p-8 text-center text-sm text-secondary">Loading inbox…</p>
-        ) : messages.length === 0 ? (
+        ) : error && !messages.length ? null : messages.length === 0 ? (
           <div className="p-10 text-center">
             <InboxIcon className="mx-auto size-6 text-tertiary" />
             <p className="mt-3 font-medium">No inbox messages</p>
             <p className="mt-1 text-sm text-secondary">Refresh to check for new mail.</p>
-            <button
-              type="button"
-              onClick={() => void loadInbox(account || undefined)}
-              className="button-secondary mt-4"
-            >
-              Refresh inbox
-            </button>
           </div>
         ) : (
           messages.map((message) => (
             <details key={message.id} className="group border-b border-border-subtle last:border-b-0">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-4 py-3 hover:bg-surface-hover">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl px-3 py-3 hover:bg-surface sm:gap-4">
                 <span
                   className={`size-2 shrink-0 rounded-full ${
                     message.labelIds.includes("UNREAD") ? "bg-accent-solid" : "bg-border-strong"
@@ -168,10 +169,10 @@ export function MailList() {
                   aria-hidden="true"
                 />
                 <span className="min-w-0 flex-1">
-                  <span title={message.subject || "(no subject)"} className="block truncate text-sm font-medium">
+                  <span title={message.subject || "(no subject)"} className="block truncate text-base font-medium">
                     {message.subject || "(no subject)"}
                   </span>
-                  <span title={message.from} className="mt-0.5 block truncate text-xs text-secondary">{message.from}</span>
+                  <span title={message.from} className="mt-0.5 block truncate text-[13px] text-secondary">{message.from}</span>
                 </span>
                 {message.labelIds.includes("UNREAD") ? (
                   <span className="rounded-full bg-accent-soft px-2 py-1 text-xs font-medium text-accent">
