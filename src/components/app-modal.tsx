@@ -6,6 +6,7 @@ import type { AppUser } from "@/lib/app-data";
 import type { GmailAccount } from "@/components/mail-list";
 import type { SettingsSection } from "@/components/settings-interface";
 import { CloseIcon } from "@/components/icons";
+import { GlassButton } from "@/components/ui/glass-button";
 import { HelpInterface } from "@/components/help-interface";
 import { LiquidPresence } from "@/components/liquid-presence";
 import { ProfileInterface } from "@/components/profile-interface";
@@ -96,7 +97,6 @@ export function AppModal({
 
   const title =
     active?.kind === "profile" ? "Profile" : active?.kind === "account" ? "Account" : "Help";
-  const wide = active?.kind === "account";
   const enter = reduceMotion ? liquidReducedTransition : liquidMorphTransition;
 
   return (
@@ -114,9 +114,7 @@ export function AppModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`liquid-morph on-white-surface fixed inset-0 m-auto h-[min(52rem,calc(100dvh-2rem))] w-[calc(100%_-_2rem)] overflow-visible border-0 bg-transparent p-3 text-primary ${
-        wide ? "max-w-6xl" : "max-w-4xl"
-      }`}
+      className="on-white-surface fixed inset-0 m-auto h-[min(36rem,calc(100dvh-2rem))] w-[calc(100%_-_1rem)] max-w-4xl overflow-visible border-0 bg-transparent p-3 text-primary"
     >
       <AnimatePresence
         initial={false}
@@ -141,30 +139,28 @@ export function AppModal({
                 : liquidLeave
             }
             transition={enter}
-            layout
             style={{ transformOrigin: "50% 42%" }}
           >
             <SquircleSurface
               className="h-full w-full"
-              contentClassName="squircle-black-text h-full min-h-0 overflow-hidden"
+              contentClassName="account-surface h-full overflow-hidden"
               surfaceClassName="bg-white"
               seedRadius={20}
               blurValue={8}
               colorMatrixValue={20}
               alphaValue={-7}
             >
-              <button
-                type="button"
-                aria-label={`Close ${title.toLowerCase()}`}
-                onClick={onClose}
-                className="absolute end-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-white text-primary"
-              >
-                <CloseIcon className="size-4" />
-              </button>
+              <div className="relative z-10 h-0">
+                <div className="absolute end-4 top-4">
+                  <GlassButton size="icon" aria-label={`Close ${title.toLowerCase()}`} onClick={onClose}>
+                    <CloseIcon className="size-4" />
+                  </GlassButton>
+                </div>
+              </div>
 
               <LiquidPresence
                 id={active?.kind ?? "closed"}
-                className="h-full min-h-0"
+                className="h-full min-h-0 overflow-y-auto overscroll-contain"
               >
                 {needsAccounts &&
                 (accountsState.status === "idle" || accountsState.status === "loading") ? (
@@ -176,16 +172,16 @@ export function AppModal({
                 {needsAccounts && accountsState.status === "error" ? (
                   <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
                     <p role="alert" className="text-sm text-danger">{accountsState.error}</p>
-                    <button
+                    <GlassButton
                       type="button"
                       onClick={() => {
                         setAccountsState({ status: "loading", accounts: [], error: "" });
                         setReloadKey((key) => key + 1);
                       }}
-                      className="button-secondary"
+                      size="sm"
                     >
                       Try again
-                    </button>
+                    </GlassButton>
                   </div>
                 ) : null}
 
@@ -200,7 +196,6 @@ export function AppModal({
 
                 {active?.kind === "account" && accountsState.status === "ready" ? (
                   <SettingsInterface
-                    key={active.section ?? "account"}
                     user={user}
                     initialAccounts={accountsState.accounts}
                     initialSection={active.section}
