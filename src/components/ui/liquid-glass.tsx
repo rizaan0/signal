@@ -76,7 +76,7 @@ export function LiquidGlass({
   const x = useSpring(pullX, { stiffness: 420, damping: 28, mass: 0.4 });
   const y = useSpring(pullY, { stiffness: 420, damping: 28, mass: 0.4 });
   const magnetic = hoverable && !isStatic && !reduceMotion;
-  const tap = magnetic && whileTap && !reduceMotion ? whileTap : undefined;
+  const tap = !isStatic && !reduceMotion ? whileTap : undefined;
   const displacement = Math.max(8, scale * 100);
   const radiusPx = radius.endsWith("px") ? parseFloat(radius) : 9999;
 
