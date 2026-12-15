@@ -137,6 +137,7 @@ export async function sendMessage(
   try {
     const run = await runAgent({
       userId,
+      persona: session.persona,
       history: historyFromMessages(prior),
       thinkingLevel: parsedThinkingLevel.data,
     });
@@ -194,7 +195,7 @@ export async function confirmPlan(
   }
 
   try {
-    const next = await resumeAgent({ userId, run });
+    const next = await resumeAgent({ userId, run, persona: session.persona });
     await db
       .from("conversation_messages")
       .update({
