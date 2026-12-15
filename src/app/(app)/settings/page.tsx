@@ -1,27 +1,27 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAppUser } from "@/lib/app-data";
-import { getSupabase } from "@/lib/supabase";
+import { listConnectedGmail } from "@/lib/gmail";
 import type { GmailAccount } from "@/components/mail-list";
 import { SettingsInterface } from "@/components/settings-interface";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
+  const { section } = await searchParams;
+  const initialSection = section === "gmail" || section === "notifications" || section === "privacy" ? section : "account";
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const [user, accountResult] = await Promise.all([
+  const [user, accounts] = await Promise.all([
     getAppUser(session.user.id, session.user),
-    (await getSupabase())
-      .from("gmail_accounts")
-      .select("id, email, is_primary, created_at")
-      .eq("user_id", session.user.id)
-      .order("is_primary", { ascending: false }),
+    listConnectedGmail(session.user.id),
   ]);
 
   return (
     <SettingsInterface
+      key={initialSection}
+      initialSection={initialSection}
       user={user}
-      initialAccounts={(accountResult.data ?? []) as GmailAccount[]}
+      initialAccounts={accounts as GmailAccount[]}
     />
   );
 }

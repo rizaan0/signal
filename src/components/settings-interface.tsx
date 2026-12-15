@@ -21,6 +21,7 @@ import { GlassButton } from "@/components/ui/glass-button";
 import { SmoothInput } from "@/components/ui comp/skiper106";
 import { THINKING_LEVEL_COPY } from "@/lib/model-display";
 import { LiquidPresence } from "@/components/liquid-presence";
+import { PrivacyDisclosure } from "@/components/privacy-policy";
 
 export type SettingsSection = "account" | "gmail" | "notifications" | "privacy";
 
@@ -42,7 +43,7 @@ function ActionMessage({
     <p
       id={id}
       role={state?.error ? "alert" : "status"}
-      className={`min-h-5 text-sm ${state?.error ? "text-danger" : "text-success"}`}
+      className={`text-sm empty:hidden ${state?.error ? "text-danger" : "text-accent"}`}
     >
       {state?.error ?? state?.success ?? ""}
     </p>
@@ -63,8 +64,8 @@ function Toggle({
   return (
     <label className="flex min-h-16 cursor-pointer items-center justify-between gap-5 py-3">
       <span>
-        <span className="block text-sm font-medium">{label}</span>
-        <span className="mt-1 block text-sm text-secondary">{description}</span>
+        <span className="block text-base font-medium">{label}</span>
+        <span className="mt-1 block text-sm leading-6 text-secondary">{description}</span>
       </span>
       <input
         type="checkbox"
@@ -211,8 +212,8 @@ export function SettingsInterface({
     <section
       className={
         embedded
-          ? "h-full min-h-0"
-          : "flex min-h-full items-center justify-center p-3 sm:p-6"
+          ? "account-surface h-full min-h-72"
+          : "account-surface mx-auto max-w-5xl px-4 py-16 sm:px-6"
       }
     >
       <dialog
@@ -241,39 +242,32 @@ export function SettingsInterface({
             <strong className="font-medium text-primary">{disconnectCandidate?.email}</strong>.
             Your Gmail messages will not be deleted.
           </p>
-          <p role="alert" className="mt-3 min-h-5 text-sm text-danger">{gmailError}</p>
+          <p role="alert" className="mt-3 text-sm text-danger empty:hidden">{gmailError}</p>
           <div className="mt-5 flex flex-wrap justify-end gap-3">
-            <button
+            <GlassButton
               type="button"
               disabled={disconnecting}
               onClick={() => disconnectDialogRef.current?.close()}
-              className="button-secondary"
+              size="sm"
             >
               Cancel
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
               disabled={disconnecting || !disconnectCandidate}
               onClick={() => {
                 if (disconnectCandidate) void disconnect(disconnectCandidate);
               }}
-              className="button-danger"
+              size="sm"
             >
               {disconnecting ? "Disconnecting Gmail…" : "Disconnect Gmail"}
-            </button>
+            </GlassButton>
           </div>
         </div>
       </dialog>
 
-      <div
-        className={
-          embedded
-            ? "flex h-full min-h-0 w-full overflow-hidden bg-transparent"
-            : "flex min-h-[min(44rem,calc(100dvh-3rem))] w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-ui bg-elevated shadow-panel"
-        }
-      >
-        <aside className={`hidden w-52 shrink-0 flex-col p-3 md:flex ${embedded ? "bg-white" : "bg-sidebar"}`}>
-          <p className="px-3 py-2 text-xs text-tertiary">Settings</p>
+      <div className={`flex w-full ${embedded ? "h-full" : ""}`}>
+        <aside className="hidden w-56 shrink-0 flex-col gap-6 overflow-y-auto border-e border-border-subtle px-4 py-8 md:flex">
           <nav aria-label="Settings sections" className="space-y-1">
             {SECTIONS.map(({ id, label, icon: Icon }) => (
               <GlassButton
@@ -297,27 +291,27 @@ export function SettingsInterface({
           </form>
         </aside>
 
-        <div className="min-w-0 flex-1">
-          <header className="flex min-h-16 items-center justify-between border-b border-ui px-5 sm:px-8">
-            <h1 className="text-lg font-semibold">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex min-h-16 items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-8">
+            <h1 className={`workspace-title ${embedded ? "pe-12" : ""}`}>
               {SECTIONS.find((item) => item.id === section)?.label}
             </h1>
             {showClose ? (
-              <button
+              <GlassButton
                 type="button"
                 aria-label="Close settings"
                 onClick={() => {
                   if (onClose) onClose();
                   else router.back();
                 }}
-                className="flex size-10 items-center justify-center rounded-full bg-white text-primary"
+                size="icon"
               >
                 <CloseIcon className="size-4" />
-              </button>
+              </GlassButton>
             ) : null}
           </header>
 
-          <nav aria-label="Settings sections" className="border-b border-ui p-2 md:hidden">
+          <nav aria-label="Settings sections" className="px-5 pt-4 sm:px-8 md:hidden">
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
               {SECTIONS.map(({ id, label }) => (
                 <GlassButton
@@ -335,15 +329,11 @@ export function SettingsInterface({
             </div>
           </nav>
 
-          <div className="relative p-5 sm:p-8">
-            <LiquidPresence id={section} mode="wait" className="w-full">
+          <div className="relative min-h-0 flex-1">
+            <LiquidPresence id={section} mode="wait" className={embedded ? "h-full overflow-y-auto overscroll-contain p-5 sm:p-8" : "p-5 sm:p-8"}>
               {section === "account" ? (
                 <div className="max-w-2xl space-y-8">
                 <form action={displayAction} className="settings-group">
-                  <div>
-                    <h2 className="section-title">Account details</h2>
-                    <p className="section-description">Update the name shown throughout Signal.</p>
-                  </div>
                   <label className="form-label">
                     Display name
                     <SmoothInput
@@ -360,7 +350,7 @@ export function SettingsInterface({
                   </label>
                   <label className="form-label">
                     Email
-                    <input
+                    <SmoothInput
                       name="email"
                       type="email"
                       value={user.email}
@@ -379,21 +369,23 @@ export function SettingsInterface({
                 <div className="settings-group">
                   <div>
                     <h2 className="section-title">Default reasoning</h2>
-                    <p className="section-description">Used for new agent requests unless you override it.</p>
+                    <p className="section-description">Choose how much time Signal spends thinking in new chats.</p>
                   </div>
-                  <div className="segmented-control" role="group" aria-label="Default reasoning level">
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Default reasoning level">
                     {(["low", "medium", "high"] as const).map((level) => (
-                      <button
+                      <GlassButton
                         key={level}
+                        size="sm"
                         type="button"
                         aria-pressed={preferences.defaultThinkingLevel === level}
+                        className="aria-pressed:ring-2 aria-pressed:ring-accent-solid rounded-full"
                         onClick={() => void updateReasoning(level)}
                       >
                         {THINKING_LEVEL_COPY[level].label}
-                      </button>
+                      </GlassButton>
                     ))}
                   </div>
-                  <p role="alert" className="min-h-5 text-sm text-danger">{preferenceError}</p>
+                  <p role="alert" className="text-sm text-danger empty:hidden">{preferenceError}</p>
                 </div>
                 </div>
               ) : null}
@@ -401,10 +393,8 @@ export function SettingsInterface({
               {section === "gmail" ? (
                 <div className="max-w-2xl space-y-6">
                 <div>
-                  <h2 className="section-title">Gmail connections</h2>
-                  <p className="section-description">
-                    Accounts Signal can read and manage, including Calendar, with your approval. Reconnect to grant Calendar access.
-                  </p>
+                  <h2 className="section-title">Connected inboxes</h2>
+                  <p className="section-description">Reconnect an account to update Gmail and Calendar access.</p>
                 </div>
                 {accounts.length > 0 ? (
                   <div className="divide-y divide-border-subtle rounded-2xl border border-ui">
@@ -415,24 +405,19 @@ export function SettingsInterface({
                           <p className="break-all text-sm font-medium">{account.email}</p>
                           <p className="text-xs text-tertiary">{account.is_primary ? "Primary account" : "Connected account"}</p>
                         </div>
-                        <button type="button" onClick={() => askToDisconnect(account)} className="button-text-danger">
+                        <GlassButton size="sm" onClick={() => askToDisconnect(account)}>
                           Disconnect
-                        </button>
+                        </GlassButton>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div>
-                    <p className="text-sm font-medium">No Gmail account connected</p>
-                    <p className="mt-1 text-sm text-secondary">
-                      Connect Gmail so Signal can read mail and Calendar with your approval.
-                    </p>
-                  </div>
+                  <p className="text-sm text-secondary">No inboxes connected yet.</p>
                 )}
                 <GlassButton type="button" size="sm" onClick={() => void connectGmail()} wrapperClassName="self-start">
-                  Connect or reconnect
+                  {accounts.length ? "Connect or reconnect Gmail" : "Connect Gmail"}
                 </GlassButton>
-                <p role="alert" className="min-h-5 text-sm text-danger">{gmailError}</p>
+                <p role="alert" className="text-sm text-danger empty:hidden">{gmailError}</p>
                 </div>
               ) : null}
 
@@ -441,32 +426,24 @@ export function SettingsInterface({
                 <Toggle
                   checked={preferences.notifyAgentCompletion}
                   onChange={(enabled) => void updateNotification("notifyAgentCompletion", enabled)}
-                  label="Agent completion"
-                  description="Notify you when Signal finishes a request while this browser is open."
+                  label="Task complete"
+                  description="Get a notification when Signal finishes a task in this browser."
                 />
                 <Toggle
                   checked={preferences.notifyApprovalNeeded}
                   onChange={(enabled) => void updateNotification("notifyApprovalNeeded", enabled)}
                   label="Approval needed"
-                  description="Notify you when an action is waiting for confirmation."
+                  description="Get a notification when Signal needs your approval."
                 />
-                <p role="alert" className="pt-4 text-sm text-danger">{preferenceError}</p>
+                <p role="alert" className="pt-4 text-sm text-danger empty:hidden">{preferenceError}</p>
                 </div>
               ) : null}
 
               {section === "privacy" ? (
                 <div className="max-w-2xl space-y-8">
-                <div>
-                  <h2 className="section-title">Your data</h2>
-                  <p className="section-description">
-                    Signal stores conversation history and encrypted Gmail tokens to provide the agent.
-                  </p>
-                  <a href="/privacy" className="mt-3 inline-block text-sm text-accent hover:underline">
-                    Read the Privacy Policy
-                  </a>
-                </div>
-                <form action={deleteAction} className="rounded-2xl border border-danger-soft bg-danger-soft p-4">
-                  <h2 className="section-title text-danger">Delete all conversations</h2>
+                <PrivacyDisclosure />
+                <form action={deleteAction} className="border-t border-border-subtle pt-6">
+                  <h2 className="section-title">Delete all conversations</h2>
                   <p className="mt-1 text-sm leading-6 text-secondary">
                     This permanently removes your Signal chat history. Gmail messages are not affected.
                   </p>
@@ -483,7 +460,7 @@ export function SettingsInterface({
                     />
                   </label>
                   <ActionMessage id="delete-conversations-message" state={deleteState} />
-                  <GlassButton type="submit" size="sm" tone="danger" disabled={deletePending} wrapperClassName="mt-4 self-start">
+                  <GlassButton type="submit" size="sm" disabled={deletePending} wrapperClassName="mt-4 self-start">
                     {deletePending ? "Deleting…" : "Delete all conversations"}
                   </GlassButton>
                 </form>

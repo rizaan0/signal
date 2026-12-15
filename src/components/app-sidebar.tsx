@@ -43,9 +43,19 @@ export function AppSidebar({
         <Link
           href="/chat"
           onClick={onNavigate}
-          className="flex min-h-10 min-w-0 flex-1 items-center rounded-xl px-1.5"
+          className="flex min-h-10 min-w-0 flex-1 items-center gap-[0.22em] overflow-visible rounded-xl px-1.5 font-[family-name:var(--font-nav)] text-base leading-[1.2]"
         >
-          <span className="truncate text-sm font-semibold">Signal</span>
+          <svg
+            aria-hidden
+            className="h-[0.92em] aspect-[680/829] shrink-0 -translate-y-[0.04em]"
+            fill="currentColor"
+            viewBox="0 0 680 829"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M302 0L680 224L680 668L402 829L402 394L18 165Z" />
+            <path d="M277 468L277 803L0 635Z" />
+          </svg>
+          <span className="font-normal tracking-[-0.03em]">Signal</span>
         </Link>
         {onClose ? (
           <button
@@ -59,9 +69,14 @@ export function AppSidebar({
         ) : null}
       </div>
 
-      <GlassButton asChild size="sidebar" tone="inverse" className="w-full">
-        <Link href="/chat" onClick={onNavigate} className="!text-white">
-          <PlusIcon className="size-4 text-white" strokeWidth={2} />
+      <GlassButton asChild size="nav" className="w-full">
+        <Link
+          href="/chat"
+          onClick={onNavigate}
+          aria-current={pathname === "/chat" ? "page" : undefined}
+          className={pathname === "/chat" ? "font-semibold text-primary" : "font-normal text-secondary"}
+        >
+          <PlusIcon className="size-[1.1rem]" />
           New chat
         </Link>
       </GlassButton>

@@ -194,7 +194,7 @@ function MessageBubble({
       >
         {run ? <AgentUiBlocks run={run} /> : null}
         {msg.content.trim() ? (
-          <pre className="whitespace-pre-wrap break-words font-sans [overflow-wrap:anywhere]">{msg.content}</pre>
+          <pre className="whitespace-pre-wrap break-words font-[family-name:var(--font-nav)] [overflow-wrap:anywhere]">{msg.content}</pre>
         ) : null}
         {run && (
           <PlanBlock
@@ -286,7 +286,7 @@ export function ChatInterface({
         <div className="flex min-h-full flex-1 items-center justify-center px-4 py-10">
           <div className="w-full max-w-2xl">
             <div className="mb-8 text-center">
-              <h1 className="text-balance text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
+              <h1 className="workspace-title">
                 {greeting}, {firstName}.
               </h1>
             </div>

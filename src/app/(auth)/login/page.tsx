@@ -2,13 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { safeCallbackUrl } from "@/lib/callback-url";
-import {
-  AuthDots,
-  AuthPanel,
-  AuthLead,
-  AuthTitle,
-  authButtonClass,
-} from "@/components/auth-frame";
+import { AuthPanel, AuthTitle } from "@/components/auth-frame";
 import { LoginForm } from "./login-form";
 import { ConnectGmail, PersonaStep } from "./setup-screens";
 
@@ -29,69 +23,45 @@ export default async function LoginPage({
   } catch {
     session = null;
   }
-  const { callbackUrl, step, panel, error } = await searchParams;
+  const { callbackUrl, step, error } = await searchParams;
   const next = safeCallbackUrl(callbackUrl);
 
   if (session && step === "onboard") {
-    if (panel === "connect") {
-      return (
-        <AuthPanel step={2}>
-          <AuthTitle>Connect Gmail.</AuthTitle>
-          <AuthLead>
-            Choose the Google account you want to use with Signal.
-          </AuthLead>
-          <AuthDots
-            items={[
-              "Review the permissions on Google’s consent screen.",
-              "You can revoke access in your Google Account at any time.",
-            ]}
-          />
-          <ConnectGmail error={error ? (CONNECT_ERRORS[error] ?? error) : undefined} />
-        </AuthPanel>
-      );
-    }
-
     return (
-      <AuthPanel step={1}>
+      <div className="persona-setup">
         <AuthTitle>Meet Signal.</AuthTitle>
-        <AuthLead>
-          Ask about your inbox in plain English.
-        </AuthLead>
-        <AuthDots
-          items={[
-            "Summarize unread messages.",
-            "Draft a reply for review.",
-            "Find threads, files, and dates.",
-          ]}
-        />
-        <Link href="/login?step=onboard&panel=connect" className={`${authButtonClass} mt-8`}>
-          Continue
-        </Link>
-      </AuthPanel>
+        <div className="persona-body">
+          <p className="mt-3 text-base leading-6 text-balance text-white/80">
+            Draft replies that sound like you.
+          </p>
+          <div aria-hidden className="flex flex-1 items-center justify-center gap-5 py-8">
+            <svg viewBox="0 0 48 36" className="w-11" fill="currentColor">
+              <path d="M0 32V5a5 5 0 0 1 8-4l16 12L40 1a5 5 0 0 1 8 4v27a4 4 0 0 1-4 4h-6V15L24 25 10 15v21H4a4 4 0 0 1-4-4Z" />
+            </svg>
+            <span className="h-px w-20 bg-linear-to-r from-white/20 via-white/80 to-white/20" />
+            <svg viewBox="0 0 680 829" className="h-12" fill="currentColor">
+              <path d="M302 0L680 224L680 668L402 829L402 394L18 165Z" />
+              <path d="M277 468L277 803L0 635Z" />
+            </svg>
+          </div>
+          <p className="mx-auto mb-6 max-w-[38ch] text-center text-sm leading-6 text-balance text-white/80">
+            Signal learns your style from short previews of up to eight emails you’ve sent.
+          </p>
+          <ConnectGmail error={error ? (CONNECT_ERRORS[error] ?? error) : undefined} />
+          <Link href="/chat" className="mt-4 text-center text-sm leading-6 text-white/80 underline underline-offset-4 hover:text-white">
+            Continue without Gmail
+          </Link>
+        </div>
+      </div>
     );
   }
 
   if (session && step === "persona") {
-    if (panel === "done") {
-      return (
-        <AuthPanel step={4}>
-          <AuthTitle>You&apos;re all set.</AuthTitle>
-          <AuthLead>Gmail is connected. Ask Signal anything about your inbox.</AuthLead>
-          <Link href="/chat" className={`${authButtonClass} mt-8`}>
-            Open Signal
-          </Link>
-        </AuthPanel>
-      );
-    }
-
     return (
-      <AuthPanel step={3}>
-        <AuthTitle>Your writing style.</AuthTitle>
-        <AuthLead>
-          Signal checks your sent mail for examples of how you write.
-        </AuthLead>
-        <PersonaStep />
-      </AuthPanel>
+      <div className="persona-setup">
+        <AuthTitle>Meet Signal.</AuthTitle>
+        <PersonaStep denied={error === "access_denied"} />
+      </div>
     );
   }
 

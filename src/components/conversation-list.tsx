@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ConversationSummary } from "@/lib/app-data";
-import { SearchIcon } from "@/components/icons";
-import { SmoothInput } from "@/components/ui comp/skiper106";
+import { GlassButton } from "@/components/ui/glass-button";
+import { WorkspaceSearch } from "@/components/workspace-search";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(undefined, {
@@ -47,55 +47,55 @@ export function ConversationList({
 
   return (
     <div>
-      <form onSubmit={search} role="search" className="relative max-w-xl">
-        <label htmlFor="conversation-search" className="sr-only">
-          Search conversations
-        </label>
-        <SearchIcon className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-tertiary" />
-        <SmoothInput
-          id="conversation-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search conversation history"
-          autoComplete="off"
-          spellCheck={false}
-          className="field min-h-12 w-full ps-11 pe-24"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="absolute end-1 top-1 min-h-10 rounded-lg bg-ink px-3 text-xs font-medium text-ink-inverse disabled:opacity-60"
-        >
-          {loading ? "Searching…" : "Search"}
-        </button>
-      </form>
-      <p role="alert" className="mt-2 min-h-5 text-sm text-danger">{error}</p>
+      <WorkspaceSearch label="Search conversations" query={query} onChange={setQuery} onSubmit={search} loading={loading} />
+      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
       <p aria-live="polite" className="sr-only">
         {loading ? "Searching conversations." : `${items.length} conversations shown.`}
       </p>
 
-      <div className="mt-5 grid gap-2">
+      <div className="mt-6 grid grid-cols-1 gap-1">
         {items.length === 0 ? (
-          <div className="rounded-2xl border border-ui bg-elevated p-8 text-center">
-            <p className="font-medium">No conversations found</p>
-            <p className="mt-1 text-sm text-secondary">
-              Start a new chat or try a different search.
+          <div className="px-4 py-10 text-center">
+            <p className="text-base font-normal leading-normal">
+              {query.trim() ? `No results for “${query.trim()}”` : "No conversations yet"}
             </p>
-            <Link href="/chat" className="button-secondary mt-4 inline-flex">Start a new chat</Link>
+            <p className="mx-auto mt-2 max-w-[42ch] text-[13px] leading-[1.4] text-pretty text-secondary">
+              {query.trim() ? "Try another title or phrase." : "Chats you start appear here."}
+            </p>
+            <div className="mt-4 flex justify-center">
+              {query.trim() ? (
+                <GlassButton
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setItems(initial);
+                  }}
+                  size="sm"
+                  className="font-normal text-secondary"
+                >
+                  Clear search
+                </GlassButton>
+              ) : (
+                <GlassButton asChild size="sm">
+                  <Link href="/chat" className="font-normal text-secondary">
+                    Start new chat
+                  </Link>
+                </GlassButton>
+              )}
+            </div>
           </div>
         ) : (
           items.map((conversation) => (
             <Link
               key={conversation.id}
               href={`/chat/${conversation.id}`}
-              className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-ui bg-elevated px-4 py-3 transition-[border-color,background-color] duration-150 hover:border-strong hover:bg-surface-hover"
+              className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-[border-color,background-color] duration-150 hover:bg-surface"
             >
               <span className="min-w-0">
-                <span className="block break-words text-sm font-medium">
+                <span className="block break-words text-base font-normal leading-normal">
                   {conversation.title || "Untitled conversation"}
                 </span>
-                <span className="mt-1 block text-xs text-tertiary">
+                <span className="mt-1 block text-[13px] leading-[1.4] text-secondary">
                   Updated {formatDate(conversation.updated_at)}
                 </span>
               </span>

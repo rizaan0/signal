@@ -1,29 +1,44 @@
 import { readFile } from "fs/promises";
 import { join } from "path";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { safeCallbackUrl } from "@/lib/callback-url";
 import { isUsersTableReady } from "@/lib/supabase";
 import { AuthPanel, AuthLink, AuthTitle } from "@/components/auth-frame";
-import { RegisterForm } from "./register-form";
+import { DatabaseSetup, RegisterForm } from "./register-form";
 
 export default async function RegisterPage({
   searchParams,
 }: {
   searchParams: Promise<{ callbackUrl?: string }>;
 }) {
+  const { callbackUrl } = await searchParams;
+  const next = safeCallbackUrl(callbackUrl);
+
+  return (
+    <AuthPanel>
+      <AuthTitle>Create account.</AuthTitle>
+      <Suspense fallback={null}>
+        <RegisterBody next={next} />
+      </Suspense>
+      <RegisterForm callbackUrl={next} tablesReady setupSql="" sqlEditorUrl="" />
+      <p className="mt-4 text-center text-sm leading-6 text-white/80">
+        Already have an account?{" "}
+        <AuthLink href={`/login?callbackUrl=${encodeURIComponent(next)}`}>Sign in</AuthLink>
+      </p>
+    </AuthPanel>
+  );
+}
+
+async function RegisterBody({ next }: { next: string }) {
   let session = null;
   try {
     session = await auth();
   } catch {
     session = null;
   }
-  const { callbackUrl } = await searchParams;
-  const next = safeCallbackUrl(callbackUrl);
-
-  if (session) {
-    redirect(next);
-  }
+  if (session) redirect(next);
 
   let tablesReady = false;
   try {
@@ -43,23 +58,11 @@ export default async function RegisterPage({
     ? ""
     : await readFile(join(process.cwd(), "supabase/setup.sql"), "utf8");
 
-  return (
-    <AuthPanel>
-      <AuthTitle>Create account.</AuthTitle>
-      <RegisterForm
-        callbackUrl={next}
-        tablesReady={tablesReady}
-        setupSql={setupSql}
-        sqlEditorUrl={
-          projectRef
-            ? `https://supabase.com/dashboard/project/${projectRef}/sql/new`
-            : "https://supabase.com/dashboard"
-        }
-      />
-      <p className="mt-4 text-center text-sm leading-6 text-white/80">
-        Already have an account?{" "}
-        <AuthLink href={`/login?callbackUrl=${encodeURIComponent(next)}`}>Sign in</AuthLink>
-      </p>
-    </AuthPanel>
-  );
+  if (tablesReady) return null;
+
+  const sqlEditorUrl = projectRef
+    ? `https://supabase.com/dashboard/project/${projectRef}/sql/new`
+    : "https://supabase.com/dashboard";
+
+  return <DatabaseSetup setupSql={setupSql} sqlEditorUrl={sqlEditorUrl} />;
 }

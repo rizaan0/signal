@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 const EASE = [0.2, 0, 0, 1] as const;
 const BOX = { w: 200, h: 108 };
@@ -172,11 +173,15 @@ function createTypingScheduler() {
 
 const typing = createTypingScheduler();
 
+function inflate(rect: Rect, pad: number): Rect {
+  return { x: rect.x - pad, y: rect.y - pad, w: rect.w + pad * 2, h: rect.h + pad * 2 };
+}
+
 function readFrame() {
-  const main = document.querySelector("main");
-  const heading = document.querySelector("h1");
-  if (!main || !heading) return null;
-  const root = main.getBoundingClientRect();
+  const stage = document.querySelector("[data-hero-stage]");
+  const heading = document.querySelector("[data-hero-anchor]");
+  if (!stage || !heading) return null;
+  const root = stage.getBoundingClientRect();
   const hero = localRect(heading, root);
   const subEl = heading.nextElementSibling;
   const sub = subEl ? localRect(subEl, root) : null;
@@ -184,7 +189,9 @@ function readFrame() {
   const minY = (header ? localRect(header, root).h : 68) + 16;
   const integ = document.getElementById("integrates-heading");
   const maxY = integ ? localRect(integ, root).y - 12 : root.height - 28;
-  return { root, hero, sub, minY, maxY };
+  const borderEl = document.querySelector(".auth-frame");
+  const border = borderEl ? inflate(localRect(borderEl, root), 28) : null;
+  return { root, hero, sub, minY, maxY, border };
 }
 
 function obstaclesOf(frame: NonNullable<ReturnType<typeof readFrame>>) {
@@ -192,6 +199,7 @@ function obstaclesOf(frame: NonNullable<ReturnType<typeof readFrame>>) {
     { x: frame.hero.x - 22, y: frame.hero.y - 16, w: frame.hero.w + 44, h: frame.hero.h + 24 },
   ];
   if (frame.sub) blocks.push({ x: frame.sub.x - 16, y: frame.sub.y - 12, w: frame.sub.w + 32, h: frame.sub.h + 22 });
+  if (frame.border) blocks.push(frame.border);
   return blocks;
 }
 
@@ -443,7 +451,7 @@ function Caret() {
   return <span className="ml-px inline-block h-3 w-px translate-y-px bg-white/80" />;
 }
 
-function Story({ id, prompt, response }: (typeof scenes)[number]) {
+function Story({ id, prompt, response, leadIn }: (typeof scenes)[number] & { leadIn: number }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -530,14 +538,14 @@ function Story({ id, prompt, response }: (typeof scenes)[number]) {
       });
     };
 
-    later(cycle, 3000 + rand(80, 480));
+    later(cycle, leadIn + rand(40, leadIn > 0 ? 480 : 160));
     return () => {
       stopped = true;
       phase = "idle";
       release(id);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [id, prompt, reduce, response]);
+  }, [id, leadIn, prompt, reduce, response]);
 
   useEffect(() => {
     if (reduce !== true) return;
@@ -609,8 +617,19 @@ function Story({ id, prompt, response }: (typeof scenes)[number]) {
   );
 }
 
+const SHADER_ROUTES = new Set(["/", "/login", "/register"]);
+
 export function HeroPresence() {
+  const pathname = usePathname();
+  const shown = SHADER_ROUTES.has(pathname);
+  const authRoute = pathname === "/login" || pathname === "/register";
+  const [released, setReleased] = useState<string | null>(null);
+  const hold = authRoute && released !== pathname;
   const [wide, setWide] = useState(false);
+
+  useLayoutEffect(() => {
+    if (pathname !== "/") delete document.documentElement.dataset.screenLeave;
+  }, [pathname]);
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
@@ -625,12 +644,52 @@ export function HeroPresence() {
     return () => resetStage();
   }, [wide]);
 
-  if (!wide) return null;
+  useEffect(() => {
+    if (!authRoute) return;
+    let decided = false;
+    let armed = false;
+    let observer: MutationObserver | null = null;
+    const release = () => {
+      if (decided) return;
+      decided = true;
+      observer?.disconnect();
+      setReleased(pathname);
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      release();
+      return;
+    }
+    const arm = () => {
+      if (decided || armed) return;
+      const fields = document.querySelector("[data-signup-intro] h1 ~ *, .persona-setup h1 ~ *");
+      if (!fields) return;
+      armed = true;
+      observer?.disconnect();
+      fields.addEventListener("animationstart", release, { once: true });
+    };
+    arm();
+    observer = new MutationObserver(arm);
+    if (!decided) {
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["data-signup-intro", "class"],
+      });
+    }
+    const giveUp = window.setTimeout(release, 4200);
+    return () => {
+      observer?.disconnect();
+      window.clearTimeout(giveUp);
+    };
+  }, [authRoute, pathname]);
+
+  if (!wide || !shown || hold) return null;
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-[6]" aria-hidden>
+    <div data-hero-stage className="pointer-events-none fixed inset-0 z-[6]" aria-hidden>
       {scenes.map((scene) => (
-        <Story key={scene.id} {...scene} />
+        <Story key={scene.id} {...scene} leadIn={authRoute ? 0 : 3000} />
       ))}
     </div>
   );

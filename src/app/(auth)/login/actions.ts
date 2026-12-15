@@ -4,6 +4,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeCallbackUrl } from "@/lib/callback-url";
 import { getSupabase } from "@/lib/supabase";
+import { personaSchema, type Persona } from "@/lib/persona";
+
+export async function savePersona(preferences: Persona) {
+  const persona = personaSchema.parse(preferences);
+  const supabase = await getSupabase();
+  const { error } = await supabase.auth.updateUser({ data: { signal_persona: persona } });
+  return !error;
+}
 
 async function origin() {
   const headerStore = await headers();

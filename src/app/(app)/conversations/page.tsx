@@ -9,14 +9,8 @@ export default async function ConversationsPage() {
     : [];
 
   return (
-    <section className="page-container">
-      <div className="mb-8">
-        <p className="eyebrow">History</p>
-        <h1 className="page-title">Conversations</h1>
-        <p className="page-description">
-          Reopen a previous Signal session or search the messages inside it.
-        </p>
-      </div>
+    <section className="workspace-page">
+      <h1 className="workspace-title mb-6">Conversations</h1>
       <ConversationList initial={conversations} />
     </section>
   );

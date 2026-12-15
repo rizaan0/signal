@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter_Tight, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
+import { HeroPresence } from "@/components/hero-presence";
+import { SceneShader } from "@/components/scene-shader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,7 +53,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <div className="relative flex min-h-full flex-1 flex-col">
+          <SceneShader />
+          <HeroPresence />
+          <div className="relative z-10 flex min-h-full flex-1 flex-col">{children}</div>
+        </div>
+      </body>
     </html>
   );
 }

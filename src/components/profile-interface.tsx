@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import type { AppUser } from "@/lib/app-data";
-import { MailIcon } from "@/components/icons";
+import { BellIcon, MailIcon, UserIcon } from "@/components/icons";
+import { GlassButton } from "@/components/ui/glass-button";
+import type { SettingsSection } from "@/components/settings-interface";
 import { HoloCard } from "@/components/holo/HoloCard";
 import "@/components/holo/holo.css";
 
@@ -21,75 +23,43 @@ export function ProfileInterface({
   user: AppUser;
   accounts: ConnectedAccount[];
   embedded?: boolean;
-  onOpenAccount?: (section: "account" | "gmail") => void;
+  onOpenAccount?: (section: SettingsSection) => void;
 }) {
-  const accountAction = (label: string, section: "account" | "gmail") =>
-    onOpenAccount ? (
-      <button
-        type="button"
-        onClick={() => onOpenAccount(section)}
-        className="button-secondary mt-6 inline-flex"
-      >
-        {label}
-      </button>
-    ) : (
-      <Link href="/settings" className="button-secondary mt-6 inline-flex">
-        {label}
-      </Link>
-    );
+  const primary = accounts.find((account) => account.is_primary) ?? accounts[0];
+  const actions = [
+    { section: "account", label: "Edit profile", Icon: UserIcon },
+    { section: "gmail", label: primary ? "Manage Gmail" : "Connect Gmail", Icon: MailIcon },
+    { section: "notifications", label: "Notifications", Icon: BellIcon },
+  ] as const;
 
   return (
-    <section className={embedded ? "h-full overflow-y-auto p-5 sm:p-8" : "page-container"}>
-      <div className="mb-8">
-        <p className="eyebrow">Identity</p>
-        <h1 className="page-title">Profile</h1>
-        <p className="page-description">Your Signal identity and connected inboxes.</p>
-      </div>
-
-      <div className="grid items-stretch gap-5 lg:grid-cols-2">
-        {onOpenAccount ? (
-          <button
-            type="button"
-            onClick={() => onOpenAccount("account")}
-            aria-label={`Edit profile for ${user.name}`}
-            className="profile-holo-slot min-w-0 w-full cursor-pointer rounded-3xl border border-ui bg-white p-6 text-start"
-          >
-            <span className="block" aria-hidden="true">
-              <HoloCard name={user.name} email={user.email} />
-            </span>
-          </button>
-        ) : (
-          <Link
-            href="/settings"
-            aria-label={`Edit profile for ${user.name}`}
-            className="profile-holo-slot min-w-0 w-full cursor-pointer rounded-3xl border border-ui bg-white p-6 text-start"
-          >
-            <span className="block" aria-hidden="true">
-              <HoloCard name={user.name} email={user.email} />
-            </span>
-          </Link>
-        )}
-
-        <div className="min-w-0 rounded-3xl border border-ui bg-white p-6">
-          <div className="flex items-center gap-2">
-            <MailIcon className="size-5 text-secondary" />
-            <h2 className="text-lg font-semibold">Connected Gmail</h2>
-          </div>
-          <div className="mt-5 space-y-3">
-            {accounts.length === 0 ? (
-              <p className="text-sm text-secondary">No Gmail account is connected.</p>
-            ) : (
-              accounts.map((account) => (
-                <div key={account.id} className="rounded-xl bg-surface px-4 py-3">
-                  <p className="truncate text-sm font-medium">{account.email}</p>
-                  <p className="mt-0.5 text-xs text-tertiary">
-                    {account.is_primary ? "Primary account" : "Connected account"}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-          {accountAction("Manage accounts", "gmail")}
+    <section className={embedded ? "flex h-full items-center px-6 py-8 sm:px-10" : "workspace-page"}>
+      <div className="mx-auto grid w-full max-w-3xl items-center gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-10">
+        <div className="profile-holo-slot mx-auto w-full min-w-0 max-w-[18rem]">
+          <HoloCard name={user.name} email={user.email} />
+        </div>
+        <div className="min-w-0">
+          <h1 className="font-[family-name:var(--font-hero)] text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] font-normal tracking-[-0.02em]">
+            Profile
+          </h1>
+          <p className="mt-3 text-base leading-6">{user.name.trim() || "Signal user"}</p>
+          <p className="mt-1 break-words text-[13px] leading-[1.4] text-secondary">
+            {primary?.email ?? "No inbox connected"}
+          </p>
+          <nav aria-label="Profile settings" className="mt-6 space-y-2">
+            {actions.map(({ section, label, Icon }) => {
+              const content = <><Icon className="size-[1.1rem]" />{label}</>;
+              return onOpenAccount ? (
+                <GlassButton key={section} size="nav" onClick={() => onOpenAccount(section)}>
+                  {content}
+                </GlassButton>
+              ) : (
+                <GlassButton key={section} size="nav" asChild>
+                  <Link href={`/settings?section=${section}`}>{content}</Link>
+                </GlassButton>
+              );
+            })}
+          </nav>
         </div>
       </div>
     </section>

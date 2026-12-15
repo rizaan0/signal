@@ -160,6 +160,9 @@ function useSmoothCaret({
 
       const paddingLeft = parseFloat(styles.paddingLeft) || 0;
       const paddingRight = parseFloat(styles.paddingRight) || 0;
+      const paddingTop = parseFloat(styles.paddingTop) || 0;
+      const paddingBottom = parseFloat(styles.paddingBottom) || 0;
+      const borderTop = parseFloat(styles.borderTopWidth) || 0;
       const absoluteWidth =
         measure.textContent.length > 0
           ? measure.offsetWidth + paddingLeft
@@ -179,7 +182,17 @@ function useSmoothCaret({
       }
 
       x += absoluteWidth - target.scrollLeft;
-      y += Math.max(0, (target.clientHeight - fontSize) / 2);
+      const lineHeight =
+        styles.lineHeight === "normal"
+          ? fontSize * 1.2
+          : parseFloat(styles.lineHeight) || fontSize * 1.2;
+      const contentHeight = Math.max(
+        lineHeight,
+        target.clientHeight - paddingTop - paddingBottom,
+      );
+      const lineTop =
+        borderTop + paddingTop + Math.max(0, (contentHeight - lineHeight) / 2);
+      y += lineTop + (lineHeight - caretHeight) / 2;
     }
 
     const visible =
@@ -272,10 +285,11 @@ type CaretLayersProps = Pick<
   | "mirrorRef"
   | "springCaretX"
   | "springCaretY"
->;
+> & { caretClassName?: string };
 
 function CaretLayers({
   caretOpacity,
+  caretClassName,
   markerRef,
   measureRef,
   mirrorRef,
@@ -298,7 +312,10 @@ function CaretLayers({
       </div>
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 z-[2] block h-[0.75em] w-0.5 bg-primary leading-none"
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 z-[2] block h-[0.75em] w-0.5 leading-none",
+          caretClassName ?? "bg-primary",
+        )}
         style={{
           x: springCaretX,
           y: springCaretY,
@@ -323,6 +340,7 @@ type TextInputType =
 
 type SmoothInputProps = Omit<InputFieldProps, "type"> & {
   type?: TextInputType;
+  caretClassName?: string;
 };
 
 const Input = forwardRef<HTMLInputElement, InputFieldProps>(
@@ -339,6 +357,7 @@ const SmoothInput = forwardRef<HTMLInputElement, SmoothInputProps>(
     {
       className,
       wrapperClassName,
+      caretClassName,
       value,
       defaultValue,
       onChange,
@@ -398,6 +417,7 @@ const SmoothInput = forwardRef<HTMLInputElement, SmoothInputProps>(
           }}
         />
         <CaretLayers
+          caretClassName={caretClassName}
           caretOpacity={caretOpacity}
           markerRef={markerRef}
           measureRef={measureRef}

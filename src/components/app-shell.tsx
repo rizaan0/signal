@@ -134,7 +134,7 @@ export function AppShell({
   }, []);
 
   return (
-    <div className="flex h-dvh gap-2 overflow-hidden bg-white p-2">
+    <div className="flex h-dvh gap-2 overflow-hidden bg-white p-2 font-[family-name:var(--font-nav)]">
       <a href="#main-content" className="skip-link">Skip to content</a>
 
       <div
@@ -235,7 +235,11 @@ export function AppShell({
 
       <SquircleSurface
         className="min-h-0 min-w-0 flex-1"
-        contentClassName="squircle-black-text relative flex min-h-0 flex-col"
+        contentClassName={`relative flex min-h-0 flex-col ${
+          ["/inbox", "/search", "/conversations", "/profile", "/settings", "/help"].includes(pathname)
+            ? "on-white-surface"
+            : "squircle-black-text"
+        }`}
         surfaceClassName="bg-white"
         seedRadius={20}
         blurValue={8}
