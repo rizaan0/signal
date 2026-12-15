@@ -7,8 +7,8 @@ import { getSupabase } from "@/lib/supabase";
 
 const registerSchema = z.object({
   name: z.string().trim().max(80).optional(),
-  email: z.string().email(),
-  password: z.string().min(8, "Password must be at least 8 characters."),
+  email: z.string().email("Enter an email address like you@example.com."),
+  password: z.string().min(8, "Choose a password with at least 8 characters."),
 });
 
 export async function registerWithCredentials(
@@ -22,7 +22,7 @@ export async function registerWithCredentials(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    return { error: parsed.error.issues[0]?.message ?? "Check the fields and try again." };
   }
 
   const supabase = await getSupabase();

@@ -27,11 +27,14 @@ export function ConnectGmail({ error }: { error?: string }) {
 
   return (
     <>
-      <button type="button" onClick={handleConnect} disabled={loading} className={`${authButtonClass} mt-6`}>
-        <span className="text-[15px] font-semibold">G</span>
+      <button type="button" onClick={handleConnect} disabled={loading} className={`${authButtonClass} mt-8`}>
         {loading ? "Redirecting…" : "Connect Gmail"}
       </button>
-      {message ? <p className="mt-3 text-sm text-red-600">{message}</p> : null}
+      {message ? (
+        <p role="alert" className="mt-4 text-base text-white">
+          {message}
+        </p>
+      ) : null}
     </>
   );
 }
@@ -61,13 +64,11 @@ export function PersonaStep() {
 
   return (
     <>
-      {failed ? (
-        <p className="mt-6 max-w-[280px] text-[13px] leading-5 text-[#8a8a92]">
-          Couldn&apos;t generate persona right now. You can do this later from Settings.
-        </p>
-      ) : null}
-      <Link href="/login?step=persona&panel=done" className={`${authButtonClass} mt-6`}>
-        Continue anyway
+      <p role="status" className="mt-6 border-s border-white/40 ps-4 text-sm leading-6 text-white/85">
+        {failed ? "Persona setup is unavailable. You can continue without it." : "Checking sent mail…"}
+      </p>
+      <Link href="/login?step=persona&panel=done" className={`${authButtonClass} mt-8`}>
+        Continue
       </Link>
     </>
   );

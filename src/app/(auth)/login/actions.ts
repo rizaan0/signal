@@ -22,7 +22,7 @@ export async function loginWithCredentials(
   });
 
   if (error) {
-    return { error: "Invalid email or password." };
+    return { error: "That email or password does not match. Check both and try again." };
   }
 
   redirect(callbackUrl);

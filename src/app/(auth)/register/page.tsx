@@ -1,11 +1,10 @@
 import { readFile } from "fs/promises";
 import { join } from "path";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { safeCallbackUrl } from "@/lib/callback-url";
 import { isUsersTableReady } from "@/lib/supabase";
-import { AuthFrame, AuthTitle, AuthWordmark } from "@/components/auth-frame";
+import { AuthPanel, AuthLink, AuthTitle } from "@/components/auth-frame";
 import { RegisterForm } from "./register-form";
 
 export default async function RegisterPage({
@@ -45,10 +44,8 @@ export default async function RegisterPage({
     : await readFile(join(process.cwd(), "supabase/setup.sql"), "utf8");
 
   return (
-    <AuthFrame panel="autopilot">
-      <AuthWordmark />
-      <AuthTitle>Create your account.</AuthTitle>
-      <p className="mt-3 text-[13px] text-[#8d8d8d]">Start with Google or email and password.</p>
+    <AuthPanel>
+      <AuthTitle>Create account.</AuthTitle>
       <RegisterForm
         callbackUrl={next}
         tablesReady={tablesReady}
@@ -59,12 +56,10 @@ export default async function RegisterPage({
             : "https://supabase.com/dashboard"
         }
       />
-      <p className="mt-4 text-center text-[13px] text-[#8a8a92]">
+      <p className="mt-4 text-center text-sm leading-6 text-white/80">
         Already have an account?{" "}
-        <Link href={`/login?callbackUrl=${encodeURIComponent(next)}`} className="text-[#1a8ef2]">
-          Sign in
-        </Link>
+        <AuthLink href={`/login?callbackUrl=${encodeURIComponent(next)}`}>Sign in</AuthLink>
       </p>
-    </AuthFrame>
+    </AuthPanel>
   );
 }
