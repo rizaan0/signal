@@ -236,7 +236,7 @@ export function AppShell({
       <SquircleSurface
         className="min-h-0 min-w-0 flex-1"
         contentClassName={`relative flex min-h-0 flex-col ${
-          ["/inbox", "/search", "/conversations"].includes(pathname)
+          ["/inbox", "/search", "/conversations", "/profile", "/settings", "/help"].includes(pathname)
             ? "on-white-surface"
             : "squircle-black-text"
         }`}
