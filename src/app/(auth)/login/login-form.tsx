@@ -9,6 +9,7 @@ import {
   authLabelClass,
   authSecondaryClass,
 } from "@/components/auth-frame";
+import { SmoothInput } from "@/components/ui comp/skiper106";
 
 function GoogleMark() {
   return (
@@ -62,15 +63,15 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           <label className={authLabelClass} htmlFor="email">
             Email address
           </label>
-          <input
+          <SmoothInput
             id="email"
             name="email"
             type="email"
             required
             autoComplete="email"
             inputMode="email"
-            placeholder="you@example.com"
             aria-invalid={state?.error ? true : undefined}
+            caretClassName="bg-white"
             className={authFieldClass}
           />
         </div>
@@ -78,15 +79,15 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           <label className={authLabelClass} htmlFor="password">
             Password
           </label>
-          <input
+          <SmoothInput
             id="password"
             name="password"
             type="password"
             required
             autoComplete="current-password"
-            placeholder="Your password"
             aria-invalid={state?.error ? true : undefined}
             aria-describedby={state?.error ? "login-error" : undefined}
+            caretClassName="bg-white"
             className={authFieldClass}
           />
         </div>
