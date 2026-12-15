@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { GlassButton } from "@/components/ui/glass-button";
+import { PrivacyDisclosure } from "@/components/privacy-policy";
 
 const EXAMPLES = [
   "Summarize unread emails from this week.",
   "Find the latest invoice from Acme.",
-  "What’s on my calendar this week.",
+  "What’s on my calendar this week?",
   "Draft a reply to the latest email from Jordan.",
 ];
 
@@ -17,21 +19,14 @@ export function HelpInterface({
   onOpenAccount?: () => void;
 }) {
   return (
-    <section className={embedded ? "h-full overflow-y-auto p-5 sm:p-8" : "page-container"}>
-      <div className="mb-8">
-        <p className="eyebrow">Guide</p>
-        <h1 className="page-title">Help</h1>
-        <p className="page-description">
-          Get useful results while keeping control of your inbox.
-        </p>
-      </div>
+    <section className={embedded ? "p-5 sm:p-8" : "workspace-page"}>
+      <h1 className="workspace-title mb-6 pe-12">Help</h1>
 
-      <div className="space-y-4">
-        <article className="rounded-3xl border border-ui bg-white p-6">
-          <h2 className="section-title">Ask naturally</h2>
-          <p className="mt-2 text-sm leading-6 text-secondary">
-            Tell Signal what outcome you want. Include a sender, time range, label, or topic when it
-            matters.
+      <div className="space-y-6">
+        <article>
+          <h2 className="section-title">What can I ask Signal?</h2>
+          <p className="section-description">
+            Include a sender, date or topic to narrow your search.
           </p>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {EXAMPLES.map((example) => (
@@ -42,34 +37,26 @@ export function HelpInterface({
           </ul>
         </article>
 
-        <article className="rounded-3xl border border-ui bg-white p-6">
-          <h2 className="section-title">Approvals keep you in control</h2>
-          <p className="mt-2 text-sm leading-6 text-secondary">
-            Signal can search mail and Calendar automatically. Sending mail, changing Calendar
-            events, deleting, archiving, starring, and replying pause for your confirmation. Review
-            the proposed action, then choose Confirm or Cancel.
+        <article>
+          <h2 className="section-title">When do I need to confirm?</h2>
+          <p className="section-description">
+            Signal can search Gmail and Calendar right away. Review the proposed changes before
+            you confirm a reply, send a message or update an event.
           </p>
         </article>
 
-        <article className="rounded-3xl border border-ui bg-white p-6">
-          <h2 className="section-title">Privacy and connections</h2>
-          <p className="mt-2 text-sm leading-6 text-secondary">
-            Manage Gmail accounts and local preferences in Account. You can also remove all Signal
-            conversation history without changing any Gmail messages.
+        <article>
+          <h2 className="section-title">How do I manage my data?</h2>
+          <p className="section-description">
+            Open Account to disconnect Gmail or delete your chat history.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             {onOpenAccount ? (
-              <button type="button" onClick={onOpenAccount} className="button-primary">
-                Open Account
-              </button>
+              <GlassButton size="sm" onClick={onOpenAccount}>Open Account</GlassButton>
             ) : (
-              <Link href="/settings" className="button-primary">
-                Open Account
-              </Link>
+              <GlassButton asChild size="sm"><Link href="/settings">Open Account</Link></GlassButton>
             )}
-            <Link href="/privacy" className="button-secondary">
-              Privacy Policy
-            </Link>
+            <PrivacyDisclosure />
           </div>
         </article>
       </div>
