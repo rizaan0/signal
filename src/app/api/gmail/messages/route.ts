@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getGmailClient, GmailError } from "@/lib/gmail";
+import { inboxBody } from "@/lib/inbox-body";
+import { mailHeading, senderName } from "@/lib/inbox-copy";
 
 export const runtime = "nodejs";
 
@@ -11,6 +13,7 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = req.nextUrl;
+  const inbox = !searchParams.has("q");
   const q = searchParams.get("q") ?? "in:inbox";
   const accountEmail = searchParams.get("account") ?? undefined;
   const maxResults = Math.min(Number(searchParams.get("max") ?? "20"), 50);
@@ -37,21 +40,27 @@ export async function GET(req: NextRequest) {
         gmail.users.messages.get({
           userId: "me",
           id: m.id!,
-          format: "metadata",
-          metadataHeaders: ["Subject", "From", "Date"],
+          format: inbox ? "full" : "metadata",
+          metadataHeaders: inbox ? undefined : ["Subject", "From", "Date"],
         }),
       ),
     );
 
     const messages = details.map((d) => {
       const hdrs = d.data.payload?.headers ?? [];
+      const header = (name: string) => hdrs.find((h) => h.name?.toLowerCase() === name)?.value ?? "";
+      const subject = header("subject");
+      const from = header("from");
+      const snippet = d.data.snippet ?? "";
+      const sender = senderName(from);
       return {
         id: d.data.id,
         threadId: d.data.threadId,
-        snippet: d.data.snippet,
-        subject: hdrs.find((h) => h.name === "Subject")?.value ?? "",
-        from: hdrs.find((h) => h.name === "From")?.value ?? "",
-        date: hdrs.find((h) => h.name === "Date")?.value ?? "",
+        snippet,
+        subject,
+        from,
+        date: header("date"),
+        ...(inbox && { sender, heading: mailHeading(subject, inboxBody(d.data.payload) || snippet, sender) }),
         labelIds: d.data.labelIds ?? [],
       };
     });
