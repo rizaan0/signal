@@ -61,21 +61,46 @@ export async function getAppUser(
   };
 }
 
+function storedPreferences(value: unknown): UserPreferences | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Partial<UserPreferences>;
+  const theme = row.theme;
+  const level = row.defaultThinkingLevel;
+  if (
+    (theme === "light" || theme === "dark" || theme === "system") &&
+    (level === "low" || level === "medium" || level === "high") &&
+    typeof row.notifyAgentCompletion === "boolean" &&
+    typeof row.notifyApprovalNeeded === "boolean"
+  ) {
+    return {
+      theme,
+      defaultThinkingLevel: level,
+      notifyAgentCompletion: row.notifyAgentCompletion,
+      notifyApprovalNeeded: row.notifyApprovalNeeded,
+    };
+  }
+  return null;
+}
+
 export async function getUserPreferences(userId: string): Promise<UserPreferences> {
-  const { data, error } = await (await getSupabase())
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("user_preferences")
     .select("theme, default_thinking_level, notify_agent_completion, notify_approval_needed")
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (error || !data) return DEFAULT_PREFERENCES;
+  if (!error && data) {
+    return {
+      theme: data.theme as ThemePreference,
+      defaultThinkingLevel: data.default_thinking_level as ThinkingLevel,
+      notifyAgentCompletion: Boolean(data.notify_agent_completion),
+      notifyApprovalNeeded: Boolean(data.notify_approval_needed),
+    };
+  }
 
-  return {
-    theme: data.theme as ThemePreference,
-    defaultThinkingLevel: data.default_thinking_level as ThinkingLevel,
-    notifyAgentCompletion: Boolean(data.notify_agent_completion),
-    notifyApprovalNeeded: Boolean(data.notify_approval_needed),
-  };
+  const { data: authData } = await supabase.auth.getUser();
+  return storedPreferences(authData.user?.user_metadata?.signal_preferences) ?? DEFAULT_PREFERENCES;
 }
 
 export async function listConversations(
