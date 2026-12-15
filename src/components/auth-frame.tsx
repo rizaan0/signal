@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAuthNavigation } from "./auth-swap";
 
 const RULE =
@@ -35,20 +36,6 @@ export function AuthTitle({
     >
       {children}
     </h1>
-  );
-}
-
-export function AuthLead({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-base leading-normal text-pretty text-white/80">{children}</p>;
-}
-
-export function AuthDots({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-6 flex list-disc flex-col gap-3 ps-5 text-base leading-normal text-white/85 marker:text-white/60">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
   );
 }
 
@@ -197,25 +184,15 @@ function Shader() {
   );
 }
 
-export function AuthPanel({ children, step }: { children: ReactNode; step?: number }) {
-  return (
-    <div key={step} className={step ? "auth-enter" : undefined}>
-      {step && (
-        <p className="mb-5 flex items-center gap-3 text-[13px] text-white/80">
-          Step {step} of 4
-          <span aria-hidden className="flex gap-1">
-            {[1, 2, 3, 4].map((n) => (
-              <span key={n} className={`h-0.5 w-6 ${n <= step ? "bg-white" : "bg-white/25"}`} />
-            ))}
-          </span>
-        </p>
-      )}
-      {children}
-    </div>
-  );
+export function AuthPanel({ children }: { children: ReactNode }) {
+  return <div>{children}</div>;
 }
 
 export function AuthFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  // This layout stays mounted when the user switches between the two forms.
+  const [entering, setEntering] = useState(pathname === "/register");
+
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-black font-[family-name:var(--font-nav)] text-white">
       <Shader />
@@ -223,7 +200,11 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         <div className="flex min-h-full items-center justify-center py-4">
           <div className="w-full max-w-[31rem]">
             <div
-              className="border px-5 py-6 sm:px-9 sm:py-8 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-white"
+              data-signup-intro={entering && pathname === "/register" ? "" : undefined}
+              onAnimationEnd={(event) => {
+                if (event.animationName === "signup-content") setEntering(false);
+              }}
+              className="auth-frame border px-5 py-6 sm:px-9 sm:py-8 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-white"
               style={{ borderColor: RULE, boxShadow: GLOW }}
             >
               {children}
