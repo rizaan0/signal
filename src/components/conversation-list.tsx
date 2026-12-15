@@ -56,13 +56,33 @@ export function ConversationList({
       <div className="mt-6 grid grid-cols-1 gap-1">
         {items.length === 0 ? (
           <div className="px-4 py-10 text-center">
-            <p className="font-medium">No conversations found</p>
-            <p className="mt-1 text-sm text-secondary">
-              Start a new chat or try a different search.
+            <p className="text-base font-normal leading-normal">
+              {query.trim() ? `No results for “${query.trim()}”` : "No conversations yet"}
             </p>
-            <GlassButton asChild size="sm" radius="14px" wrapperClassName="mt-4">
-              <Link href="/chat">Start a new chat</Link>
-            </GlassButton>
+            <p className="mx-auto mt-2 max-w-[42ch] text-[13px] leading-[1.4] text-pretty text-secondary">
+              {query.trim() ? "Try another title or phrase." : "Chats you start appear here."}
+            </p>
+            <div className="mt-4 flex justify-center">
+              {query.trim() ? (
+                <GlassButton
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setItems(initial);
+                  }}
+                  size="sm"
+                  className="font-normal text-secondary"
+                >
+                  Clear search
+                </GlassButton>
+              ) : (
+                <GlassButton asChild size="sm">
+                  <Link href="/chat" className="font-normal text-secondary">
+                    Start new chat
+                  </Link>
+                </GlassButton>
+              )}
+            </div>
           </div>
         ) : (
           items.map((conversation) => (
@@ -72,10 +92,10 @@ export function ConversationList({
               className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-[border-color,background-color] duration-150 hover:bg-surface"
             >
               <span className="min-w-0">
-                <span className="block break-words text-base font-medium">
+                <span className="block break-words text-base font-normal leading-normal">
                   {conversation.title || "Untitled conversation"}
                 </span>
-                <span className="mt-1 block text-[13px] text-secondary">
+                <span className="mt-1 block text-[13px] leading-[1.4] text-secondary">
                   Updated {formatDate(conversation.updated_at)}
                 </span>
               </span>
