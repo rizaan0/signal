@@ -209,6 +209,11 @@ summary::-webkit-details-marker {
 
   .workspace-page {
     @apply mx-auto w-full max-w-4xl px-4 pt-16 pb-8 sm:px-8;
+    --accent: #254e72;
+    --accent-soft: #e4ebf3;
+    --accent-solid: #4376a1;
+    --border-subtle: #e4ebf3;
+    --surface: #f4f7fb;
     overflow-wrap: anywhere;
   }
 
