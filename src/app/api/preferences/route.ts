@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { getSupabase } from "@/lib/supabase";
-import { getUserPreferences } from "@/lib/app-data";
+import { getUserPreferences, type UserPreferences } from "@/lib/app-data";
 
 export const runtime = "nodejs";
 
@@ -52,9 +52,32 @@ export async function PATCH(req: NextRequest) {
     row.notify_approval_needed = patch.notifyApprovalNeeded;
   }
 
-  const { error } = await (await getSupabase())
-    .from("user_preferences")
-    .upsert(row, { onConflict: "user_id" });
+  const supabase = await getSupabase();
+  await supabase.from("users").upsert(
+    { id: session.user.id, email: session.user.email, name: session.user.name },
+    { onConflict: "id" },
+  );
+  let { error } = await supabase.from("user_preferences").upsert(row, { onConflict: "user_id" });
+
+  if (error?.code === "23503") {
+    const current = await getUserPreferences(session.user.id);
+    const saved: UserPreferences = {
+      ...current,
+      ...(patch.theme ? { theme: patch.theme } : {}),
+      ...(patch.defaultThinkingLevel ? { defaultThinkingLevel: patch.defaultThinkingLevel } : {}),
+      ...(patch.notifyAgentCompletion !== undefined
+        ? { notifyAgentCompletion: patch.notifyAgentCompletion }
+        : {}),
+      ...(patch.notifyApprovalNeeded !== undefined
+        ? { notifyApprovalNeeded: patch.notifyApprovalNeeded }
+        : {}),
+    };
+    const { error: metaError } = await supabase.auth.updateUser({
+      data: { signal_preferences: saved },
+    });
+    if (!metaError) return NextResponse.json({ preferences: saved });
+    error = metaError;
+  }
 
   if (error) {
     const message =
