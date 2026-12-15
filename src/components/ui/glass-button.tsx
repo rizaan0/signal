@@ -58,7 +58,7 @@ const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
       radius = "9999px",
       scale = 0.4,
       tapScale = 1.04,
-      magnetic = true,
+      magnetic = false,
       dark = tone === "inverse",
       background,
       contentClassName,
@@ -67,7 +67,6 @@ const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
     },
     ref,
   ) => {
-    const interactive = !disabled && magnetic;
     const fill =
       background ??
       (tone === "inverse" ? SKY_BG_DARK : SKY_BG);
@@ -93,11 +92,11 @@ const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
       <LiquidGlass
         scale={scale}
         radius={radius}
-        hoverable={!disabled}
+        hoverable={!disabled && magnetic}
         dark={dark}
-        static={!interactive}
-        background={disabled ? "var(--surface)" : fill}
-        whileTap={interactive ? { scale: tapScale } : undefined}
+        static={disabled}
+        background={disabled && tone !== "inverse" ? "var(--surface)" : fill}
+        whileTap={{ scale: tapScale }}
         transition={{ type: "spring", stiffness: 500, damping: 18 }}
         className={cn(
           "inline-flex",
