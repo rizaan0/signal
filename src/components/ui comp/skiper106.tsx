@@ -285,10 +285,11 @@ type CaretLayersProps = Pick<
   | "mirrorRef"
   | "springCaretX"
   | "springCaretY"
->;
+> & { caretClassName?: string };
 
 function CaretLayers({
   caretOpacity,
+  caretClassName,
   markerRef,
   measureRef,
   mirrorRef,
@@ -311,7 +312,10 @@ function CaretLayers({
       </div>
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 z-[2] block h-[0.75em] w-0.5 bg-primary leading-none"
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 z-[2] block h-[0.75em] w-0.5 leading-none",
+          caretClassName ?? "bg-primary",
+        )}
         style={{
           x: springCaretX,
           y: springCaretY,
@@ -336,6 +340,7 @@ type TextInputType =
 
 type SmoothInputProps = Omit<InputFieldProps, "type"> & {
   type?: TextInputType;
+  caretClassName?: string;
 };
 
 const Input = forwardRef<HTMLInputElement, InputFieldProps>(
@@ -352,6 +357,7 @@ const SmoothInput = forwardRef<HTMLInputElement, SmoothInputProps>(
     {
       className,
       wrapperClassName,
+      caretClassName,
       value,
       defaultValue,
       onChange,
@@ -411,6 +417,7 @@ const SmoothInput = forwardRef<HTMLInputElement, SmoothInputProps>(
           }}
         />
         <CaretLayers
+          caretClassName={caretClassName}
           caretOpacity={caretOpacity}
           markerRef={markerRef}
           measureRef={measureRef}
