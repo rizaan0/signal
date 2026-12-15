@@ -209,12 +209,33 @@ summary::-webkit-details-marker {
 
   .workspace-page {
     @apply mx-auto w-full max-w-4xl px-4 pt-16 pb-8 sm:px-8;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-page,
+  .account-surface {
     --accent: #254e72;
     --accent-soft: #e4ebf3;
     --accent-solid: #4376a1;
     --border-subtle: #e4ebf3;
     --surface: #f4f7fb;
+  }
+
+  .account-surface {
     overflow-wrap: anywhere;
+    font-family: var(--font-nav), sans-serif;
+  }
+
+  .account-surface .field {
+    @apply min-h-11 w-full border-ui text-base;
+  }
+
+  .account-surface .settings-group:last-child {
+    padding-bottom: 0;
+  }
+
+  :is(.account-surface, .workspace-page) .section-title {
+    @apply text-lg font-medium leading-tight tracking-normal;
   }
 
   .workspace-page :is(a, button, summary):focus-visible {
@@ -515,6 +536,17 @@ dialog.on-white-surface[data-liquid-open="true"]::backdrop {
   }
 }
 
+@keyframes screen-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+html[data-screen-leave] main,
+html[data-screen-leave] [data-hero-stage] {
+  animation: screen-leave 620ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  pointer-events: none;
+}
+
 @keyframes intro-fade {
   0% {
     opacity: 0;
@@ -610,8 +642,9 @@ dialog.on-white-surface[data-liquid-open="true"]::backdrop {
 }
 
 @keyframes signup-content {
-  from { opacity: 0; visibility: hidden; }
-  to { opacity: 1; visibility: visible; }
+  0% { opacity: 0; visibility: hidden; }
+  1% { visibility: visible; }
+  100% { opacity: 1; visibility: visible; }
 }
 
 .auth-frame {
