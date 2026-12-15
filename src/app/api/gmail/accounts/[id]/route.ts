@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getSupabase } from "@/lib/supabase";
 import { decryptToken } from "@/lib/token-crypto";
+import { listConnectedGmail } from "@/lib/gmail";
 
 export const runtime = "nodejs";
 
@@ -16,6 +17,26 @@ export async function DELETE(
 
   const { id } = await params;
   const db = (await getSupabase());
+  if (id === "metadata") {
+    const [account] = await listConnectedGmail(session.user.id);
+    if (!account || account.id !== "metadata") {
+      return NextResponse.json({ error: "Gmail account not found." }, { status: 404 });
+    }
+    const { data: userData } = await db.auth.getUser();
+    const stored = userData.user?.user_metadata?.signal_gmail as
+      | { access_token?: string | null; refresh_token?: string | null }
+      | undefined;
+    const token = decryptToken(stored?.refresh_token) ?? decryptToken(stored?.access_token);
+    if (token) {
+      await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      }).catch(() => undefined);
+    }
+    const { error } = await db.auth.updateUser({ data: { signal_gmail: null } });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ disconnected: true, remaining: 0 });
+  }
   const { data: account, error: readError } = await db
     .from("gmail_accounts")
     .select("id, access_token, refresh_token, is_primary")
