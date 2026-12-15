@@ -21,10 +21,9 @@ export function WorkspaceSearch({
         surfaceClassName="bg-white"
         seedRadius={18}
         blurValue={7}
-        className="rounded-[18px] focus-within:ring-2 focus-within:ring-accent"
-        contentClassName="flex items-center gap-2 p-2 sm:ps-5"
+        className="rounded-[18px]"
+        contentClassName="flex items-center gap-2 p-2 sm:ps-3"
       >
-        <SearchIcon className="hidden size-5 shrink-0 text-secondary sm:block" />
         <label className="sr-only" htmlFor="workspace-search">{label}</label>
         <SmoothInput
           id="workspace-search"
@@ -37,11 +36,11 @@ export function WorkspaceSearch({
           spellCheck={false}
           aria-invalid={!!error}
           aria-describedby={error ? "workspace-search-error" : undefined}
-          wrapperClassName="min-w-0 flex-1"
-          className="min-h-10 w-full bg-transparent px-2 text-base text-primary outline-none placeholder:text-tertiary"
+          wrapperClassName="min-w-0 flex-1 text-base"
+          className="h-10 w-full appearance-none border-0 bg-transparent px-2 py-0 text-base leading-10 text-primary shadow-none outline-none ring-0 placeholder:text-tertiary focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         />
-        <GlassButton type="submit" size="sm" tone="inverse" radius="14px" disabled={loading} wrapperClassName="shrink-0">
-          {loading ? "Searching…" : "Search"}
+        <GlassButton type="submit" size="icon" aria-label="Search" title="Search" disabled={loading} wrapperClassName="shrink-0" className="rounded-full focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+          <SearchIcon className="size-[1.1rem]" />
         </GlassButton>
       </SquircleSurface>
       {error && <p id="workspace-search-error" role="alert" className="mt-3 text-sm text-danger">{error}</p>}
