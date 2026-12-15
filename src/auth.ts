@@ -1,7 +1,9 @@
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
+import { personaSchema, type Persona } from "@/lib/persona";
 
 export type AppSession = {
+  persona?: Persona;
   user: {
     id: string;
     email: string | null;
@@ -37,6 +39,7 @@ export async function auth(): Promise<AppSession | null> {
   await ensureAppUser(user);
 
   return {
+    persona: personaSchema.safeParse(user.user_metadata?.signal_persona).data,
     user: {
       id: user.id,
       email: user.email ?? null,
