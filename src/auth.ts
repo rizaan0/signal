@@ -19,14 +19,15 @@ function metaString(user: User, key: string): string | null {
 
 async function ensureAppUser(user: User) {
   const supabase = await getSupabase();
-  const { error } = await supabase.from("users").insert({
+  const row = {
     id: user.id,
     email: user.email,
     name: metaString(user, "full_name") ?? metaString(user, "name"),
     image: metaString(user, "avatar_url") ?? metaString(user, "picture"),
-  });
-  if (error && error.code !== "23505") {
-    // Row-level security may not be applied yet. Sign-in still succeeds.
+  };
+  const { error } = await supabase.from("users").upsert(row, { onConflict: "id" });
+  if (error?.code === "23505" && user.email) {
+    await supabase.from("users").update({ id: user.id }).eq("email", user.email);
   }
 }
 
