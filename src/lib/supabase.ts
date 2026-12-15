@@ -29,7 +29,10 @@ export async function getSupabase(): Promise<SupabaseClient> {
 export async function isUsersTableReady(): Promise<boolean> {
   try {
     const { error } = await (await getSupabase()).from("users").select("id").limit(1);
-    return !error;
+    if (!error) return true;
+    // The table is there. The publishable key is not allowed to read rows.
+    if (error.code === "42501" || /permission denied/i.test(error.message)) return true;
+    return false;
   } catch {
     return false;
   }
