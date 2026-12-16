@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { GlassButton } from "@/components/ui/glass-button";
-import { PrivacyDisclosure } from "@/components/privacy-policy";
+import { LegalLinks } from "@/components/legal-links";
 
 const EXAMPLES = [
   "Summarize unread emails from this week.",
@@ -56,7 +56,7 @@ export function HelpInterface({
             ) : (
               <GlassButton asChild size="sm"><Link href="/settings">Open Account</Link></GlassButton>
             )}
-            <PrivacyDisclosure />
+            <LegalLinks />
           </div>
         </article>
       </div>

@@ -11,6 +11,7 @@ const PROTECTED = [
   "/settings",
   "/help",
   "/onboarding",
+  "/legal",
 ];
 
 function isProtected(pathname: string) {

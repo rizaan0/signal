@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLayoutEffect, useRef } from "react";
+import { ShaderNav } from "@/components/shader-nav";
 
 // Human Delta --hd-border-subtle, composited on white as #ebec ef.
 const RULE =
@@ -88,19 +87,7 @@ export function LandingIntro() {
             aria-label="Primary"
             className="intro-ui ms-auto flex items-center gap-4 font-[family-name:var(--font-nav)] text-base leading-none text-white sm:gap-6"
           >
-            <Link
-              href="/"
-              className="inline-flex h-10 items-center font-normal whitespace-nowrap transition-opacity hover:opacity-70"
-            >
-              Home
-            </Link>
-            <Link
-              href="/#features"
-              className="inline-flex h-10 items-center font-normal whitespace-nowrap transition-opacity hover:opacity-70"
-            >
-              Features
-            </Link>
-            <GetStarted />
+            <ShaderNav />
           </nav>
         </div>
         <div className="absolute inset-x-0 bottom-0 h-px" style={{ background: RULE }} />
@@ -118,69 +105,6 @@ export function LandingIntro() {
         />
       </div>
     </main>
-  );
-}
-
-function GetStarted() {
-  const router = useRouter();
-  const [href, setHref] = useState("/register");
-  const resolved = useRef(false);
-  const leaving = useRef(false);
-  const lookup = useRef<Promise<boolean> | null>(null);
-
-  function go(next: string) {
-    if (leaving.current) return;
-    leaving.current = true;
-    const root = document.documentElement;
-    root.dataset.screenLeave = "";
-    let started = false;
-    const finish = () => {
-      if (started) return;
-      started = true;
-      root.removeEventListener("animationend", onEnd);
-      router.push(next);
-    };
-    const onEnd = (event: AnimationEvent) => {
-      if (event.animationName === "screen-leave") finish();
-    };
-    root.addEventListener("animationend", onEnd);
-    window.setTimeout(finish, 700);
-  }
-
-  function session() {
-    lookup.current ??= fetch("/api/session")
-      .then((response) => response.json())
-      .then((body: { signedIn?: boolean }) => Boolean(body.signedIn))
-      .catch(() => false);
-    return lookup.current;
-  }
-
-  useEffect(() => {
-    void session().then((signedIn) => {
-      resolved.current = true;
-      if (!signedIn) return;
-      setHref("/chat");
-      router.prefetch("/chat");
-    });
-  }, [router]);
-
-  return (
-    <Link
-      href={href}
-      className="ms-1 inline-flex h-10 items-center rounded-[2px] bg-white px-5 text-base font-medium whitespace-nowrap text-[#191b1f] transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:opacity-90 active:scale-[0.96] sm:ms-2 sm:px-7"
-      onClick={(event) => {
-        event.preventDefault();
-        if (resolved.current) {
-          go(href);
-          return;
-        }
-        void session().then((signedIn) => {
-          go(signedIn ? "/chat" : "/register");
-        });
-      }}
-    >
-      Get started
-    </Link>
   );
 }
 

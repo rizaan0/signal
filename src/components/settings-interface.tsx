@@ -21,7 +21,7 @@ import { GlassButton } from "@/components/ui/glass-button";
 import { SmoothInput } from "@/components/ui comp/skiper106";
 import { THINKING_LEVEL_COPY } from "@/lib/model-display";
 import { LiquidPresence } from "@/components/liquid-presence";
-import { PrivacyDisclosure } from "@/components/privacy-policy";
+import { LegalLinks } from "@/components/legal-links";
 
 export type SettingsSection = "account" | "gmail" | "notifications" | "privacy";
 
@@ -441,7 +441,7 @@ export function SettingsInterface({
 
               {section === "privacy" ? (
                 <div className="max-w-2xl space-y-8">
-                <PrivacyDisclosure />
+                <LegalLinks />
                 <form action={deleteAction} className="border-t border-border-subtle pt-6">
                   <h2 className="section-title">Delete all conversations</h2>
                   <p className="mt-1 text-sm leading-6 text-secondary">
