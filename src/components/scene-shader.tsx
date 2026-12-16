@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const SHADER_SRC = "/shader%20video/shader.mp4";
 const LOOP_FADE_S = 0.8;
-const SHADER_ROUTES = new Set(["/", "/login", "/register"]);
+const SHADER_ROUTES = new Set(["/", "/login", "/register", "/privacy", "/terms"]);
 
 export function SceneShader() {
   const pathname = usePathname();
