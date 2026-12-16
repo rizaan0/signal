@@ -64,16 +64,16 @@ export function LegalShader({ title, children }: { title: string; children: Reac
               className="auth-frame flex h-[528px] flex-col overflow-hidden border px-5 py-6 sm:h-[554px] sm:px-9 sm:py-8"
               style={{ borderColor: RULE, boxShadow: GLOW }}
             >
-              <ShaderLink
-                href="/"
-                className="mb-4 inline-flex min-h-10 items-center self-start text-[13px] leading-none text-white/80 underline decoration-white/40 underline-offset-4 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:text-white hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              >
-                Back to home
-              </ShaderLink>
               <h1 className="shrink-0 font-[family-name:var(--font-hero)] text-[clamp(1.75rem,8vw,2.5rem)] leading-[1.1] font-normal tracking-[-0.02em] text-balance text-white">
                 {title}
               </h1>
               <div className="mt-6 flex min-h-0 flex-1 flex-col">
+                <ShaderLink
+                  href="/"
+                  className="mb-4 inline-flex min-h-10 shrink-0 items-center self-start text-[13px] leading-none text-white/80 underline decoration-white/40 underline-offset-4 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:text-white hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  Back to home
+                </ShaderLink>
                 <div ref={bindScroller} className="legal-scroller min-h-0 flex-1 overflow-y-auto">
                   {children}
                 </div>

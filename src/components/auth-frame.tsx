@@ -68,7 +68,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
 
   return (
     <main className="relative z-10 flex h-dvh flex-col overflow-hidden bg-transparent font-[family-name:var(--font-nav)] text-white">
-      <ShaderHeader />
+      {pathname === "/register" ? null : <ShaderHeader />}
       <div
         className="pointer-events-none invisible absolute inset-x-0 top-[68px] bottom-20 flex items-center justify-center px-4"
         aria-hidden
