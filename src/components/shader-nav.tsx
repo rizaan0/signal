@@ -4,9 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-const RULE =
-  "color-mix(in srgb, color-mix(in srgb, #182e5f 10%, #efefef) 55%, transparent)";
-
 const linkClass =
   "inline-flex h-10 items-center font-normal whitespace-nowrap text-white transition-opacity hover:opacity-70";
 
@@ -123,34 +120,3 @@ export function ShaderNav() {
   );
 }
 
-export function ShaderHeader() {
-  return (
-    <header className="relative z-20 h-[68px] shrink-0">
-      <div
-        className="mx-auto flex h-full max-w-[1100px] items-center border-x ps-6 pe-4 sm:ps-8 sm:pe-5"
-        style={{ borderColor: RULE }}
-      >
-        <ShaderLink href="/" className="inline-flex h-10 items-center gap-[0.22em] text-base leading-none text-white">
-          <svg
-            aria-hidden
-            className="aspect-[680/829] h-[1.05em] shrink-0"
-            fill="currentColor"
-            viewBox="0 0 680 829"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M302 0L680 224L680 668L402 829L402 394L18 165Z" />
-            <path d="M277 468L277 803L0 635Z" />
-          </svg>
-          <span className="font-normal tracking-[-0.03em]">Signal</span>
-        </ShaderLink>
-        <nav
-          aria-label="Primary"
-          className="ms-auto flex items-center gap-4 font-[family-name:var(--font-nav)] text-base leading-none sm:gap-6"
-        >
-          <ShaderNav />
-        </nav>
-      </div>
-      <div className="absolute inset-x-0 bottom-0 h-px" style={{ background: RULE }} />
-    </header>
-  );
-}

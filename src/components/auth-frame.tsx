@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAuthNavigation } from "./auth-swap";
-import { ShaderHeader } from "@/components/shader-nav";
 
 const RULE =
   "color-mix(in srgb, color-mix(in srgb, #182e5f 10%, #efefef) 55%, transparent)";
@@ -68,7 +67,6 @@ export function AuthFrame({ children }: { children: ReactNode }) {
 
   return (
     <main className="relative z-10 flex h-dvh flex-col overflow-hidden bg-transparent font-[family-name:var(--font-nav)] text-white">
-      {pathname === "/register" ? null : <ShaderHeader />}
       <div
         className="pointer-events-none invisible absolute inset-x-0 top-[68px] bottom-20 flex items-center justify-center px-4"
         aria-hidden
