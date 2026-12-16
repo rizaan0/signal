@@ -617,14 +617,15 @@ function Story({ id, prompt, response, leadIn }: (typeof scenes)[number] & { lea
   );
 }
 
-const SHADER_ROUTES = new Set(["/", "/login", "/register"]);
+const SHADER_ROUTES = new Set(["/", "/login", "/register", "/privacy", "/terms"]);
 
 export function HeroPresence() {
   const pathname = usePathname();
   const shown = SHADER_ROUTES.has(pathname);
   const authRoute = pathname === "/login" || pathname === "/register";
+  const stagedRoute = authRoute || pathname === "/privacy" || pathname === "/terms";
   const [released, setReleased] = useState<string | null>(null);
-  const hold = authRoute && released !== pathname;
+  const hold = stagedRoute && released !== pathname;
   const [wide, setWide] = useState(false);
 
   useLayoutEffect(() => {
@@ -645,7 +646,7 @@ export function HeroPresence() {
   }, [wide]);
 
   useEffect(() => {
-    if (!authRoute) return;
+    if (!stagedRoute) return;
     let decided = false;
     let armed = false;
     let observer: MutationObserver | null = null;
@@ -662,9 +663,26 @@ export function HeroPresence() {
     const arm = () => {
       if (decided || armed) return;
       const fields = document.querySelector("[data-signup-intro] h1 ~ *, .persona-setup h1 ~ *");
-      if (!fields) return;
+      if (!fields) {
+        const settled = document.querySelector(".auth-frame h1 ~ *");
+        if (
+          settled &&
+          !document.querySelector("[data-signup-intro]") &&
+          Number(getComputedStyle(settled).opacity) > 0.95
+        ) {
+          release();
+        }
+        return;
+      }
       armed = true;
       observer?.disconnect();
+      const started = fields.getAnimations().some((animation) => {
+        return animation.animationName === "signup-content" && (animation.currentTime ?? 0) > 0;
+      });
+      if (started) {
+        release();
+        return;
+      }
       fields.addEventListener("animationstart", release, { once: true });
     };
     arm();
@@ -682,14 +700,14 @@ export function HeroPresence() {
       observer?.disconnect();
       window.clearTimeout(giveUp);
     };
-  }, [authRoute, pathname]);
+  }, [stagedRoute, pathname]);
 
   if (!wide || !shown || hold) return null;
 
   return (
     <div data-hero-stage className="pointer-events-none fixed inset-0 z-[6]" aria-hidden>
       {scenes.map((scene) => (
-        <Story key={scene.id} {...scene} leadIn={authRoute ? 0 : 3000} />
+        <Story key={scene.id} {...scene} leadIn={stagedRoute ? 0 : 3000} />
       ))}
     </div>
   );
