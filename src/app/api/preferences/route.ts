@@ -57,8 +57,7 @@ export async function PATCH(req: NextRequest) {
     { id: session.user.id, email: session.user.email, name: session.user.name },
     { onConflict: "id" },
   );
-  const upserted = await supabase.from("user_preferences").upsert(row, { onConflict: "user_id" });
-  let error: { code?: string; message: string } | null = upserted.error;
+  const { error } = await supabase.from("user_preferences").upsert(row, { onConflict: "user_id" });
 
   if (error?.code === "23503") {
     const current = await getUserPreferences(session.user.id);
@@ -77,7 +76,7 @@ export async function PATCH(req: NextRequest) {
       data: { signal_preferences: saved },
     });
     if (!metaError) return NextResponse.json({ preferences: saved });
-    error = metaError;
+    return NextResponse.json({ error: metaError.message }, { status: 500 });
   }
 
   if (error) {
