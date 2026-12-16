@@ -36,8 +36,13 @@ function clientSecret() {
   return process.env.GOOGLE_CLIENT_SECRET ?? "";
 }
 export function gmailCallbackUrl() {
-  const base = "http://localhost:3000";
-  return `${base}/api/gmail/callback`;
+  const uri = process.env.GMAIL_REDIRECT_URI?.trim();
+  if (!uri) {
+    throw new Error(
+      "GMAIL_REDIRECT_URI is not set. Set it to the Gmail OAuth callback URL.",
+    );
+  }
+  return uri;
 }
 
 // ─── Connected Google auth (Gmail + Calendar share these tokens) ─────────────
