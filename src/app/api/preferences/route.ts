@@ -1,8 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { AuthError } from "@supabase/auth-js";
+import type { PostgrestError } from "@supabase/supabase-js";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { getSupabase } from "@/lib/supabase";
 import { getUserPreferences, type UserPreferences } from "@/lib/app-data";
+
+function databasePreferenceFailure(error: PostgrestError) {
+  const message =
+    error.code === "PGRST205"
+      ? "Apply supabase/migrations/0003_user_preferences.sql before saving preferences."
+      : error.message;
+  return NextResponse.json({ error: message }, { status: 500 });
+}
+
+function authPreferenceFailure(error: AuthError) {
+  return NextResponse.json({ error: error.message }, { status: 500 });
+}
 
 export const runtime = "nodejs";
 
@@ -57,9 +71,11 @@ export async function PATCH(req: NextRequest) {
     { id: session.user.id, email: session.user.email, name: session.user.name },
     { onConflict: "id" },
   );
-  const { error } = await supabase.from("user_preferences").upsert(row, { onConflict: "user_id" });
+  const { error: dbError } = await supabase
+    .from("user_preferences")
+    .upsert(row, { onConflict: "user_id" });
 
-  if (error?.code === "23503") {
+  if (dbError?.code === "23503") {
     const current = await getUserPreferences(session.user.id);
     const saved: UserPreferences = {
       ...current,
@@ -72,20 +88,14 @@ export async function PATCH(req: NextRequest) {
         ? { notifyApprovalNeeded: patch.notifyApprovalNeeded }
         : {}),
     };
-    const { error: metaError } = await supabase.auth.updateUser({
+    const { error: authError } = await supabase.auth.updateUser({
       data: { signal_preferences: saved },
     });
-    if (!metaError) return NextResponse.json({ preferences: saved });
-    return NextResponse.json({ error: metaError.message }, { status: 500 });
+    if (authError) return authPreferenceFailure(authError);
+    return NextResponse.json({ preferences: saved });
   }
 
-  if (error) {
-    const message =
-      error.code === "PGRST205"
-        ? "Apply supabase/migrations/0003_user_preferences.sql before saving preferences."
-        : error.message;
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  if (dbError) return databasePreferenceFailure(dbError);
 
   return NextResponse.json({
     preferences: await getUserPreferences(session.user.id),
