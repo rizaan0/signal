@@ -57,7 +57,8 @@ export async function PATCH(req: NextRequest) {
     { id: session.user.id, email: session.user.email, name: session.user.name },
     { onConflict: "id" },
   );
-  let { error } = await supabase.from("user_preferences").upsert(row, { onConflict: "user_id" });
+  const upserted = await supabase.from("user_preferences").upsert(row, { onConflict: "user_id" });
+  let error: { code?: string; message: string } | null = upserted.error;
 
   if (error?.code === "23503") {
     const current = await getUserPreferences(session.user.id);
