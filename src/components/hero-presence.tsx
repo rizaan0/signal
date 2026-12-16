@@ -677,7 +677,11 @@ export function HeroPresence() {
       armed = true;
       observer?.disconnect();
       const started = fields.getAnimations().some((animation) => {
-        return animation.animationName === "signup-content" && (animation.currentTime ?? 0) > 0;
+        if (!(animation instanceof CSSAnimation) || animation.animationName !== "signup-content") {
+          return false;
+        }
+        const time = animation.currentTime;
+        return typeof time === "number" && time > 0;
       });
       if (started) {
         release();
