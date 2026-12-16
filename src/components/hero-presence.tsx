@@ -628,7 +628,7 @@ export function HeroPresence() {
   const [wide, setWide] = useState(false);
 
   useLayoutEffect(() => {
-    if (pathname !== "/") delete document.documentElement.dataset.screenLeave;
+    delete document.documentElement.dataset.screenLeave;
   }, [pathname]);
 
   useEffect(() => {
