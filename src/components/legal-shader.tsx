@@ -24,7 +24,6 @@ export function LegalShader({ title, children }: { title: string; children: Reac
     unlisten.current = null;
     scroller.current = node;
     if (!node) return;
-    node.dataset.listening = "1";
     const sync = () => {
       const remain = node.scrollHeight - node.scrollTop - node.clientHeight;
       setShown(Math.min(1, Math.max(0, remain / 64)));
