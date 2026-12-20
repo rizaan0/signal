@@ -2,6 +2,10 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { ShaderNav } from "@/components/shader-nav";
+import { introSettled, settleIntro } from "@/lib/intro";
+
+const INTRO_MS = 4200;
+let introVisit = 0;
 
 // Human Delta --hd-border-subtle, composited on white as #ebec ef.
 const RULE =
@@ -13,6 +17,22 @@ export function LandingIntro() {
   const slotRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const lockupRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (introSettled()) {
+      settleIntro();
+      return;
+    }
+    const visit = ++introVisit;
+    const timer = window.setTimeout(settleIntro, INTRO_MS);
+    return () => {
+      window.clearTimeout(timer);
+      queueMicrotask(() => {
+        if (introVisit !== visit) return;
+        settleIntro();
+      });
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const lockup = lockupRef.current;

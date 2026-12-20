@@ -42,6 +42,14 @@ try {
 } catch (_) {}
 `;
 
+const introScript = `
+try {
+  if (sessionStorage.getItem("signal-intro") === "1") {
+    document.documentElement.dataset.introDone = "";
+  }
+} catch (_) {}
+`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -51,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body className="flex min-h-full flex-col">
         <div className="relative flex min-h-full flex-1 flex-col">

@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { introSettled } from "@/lib/intro";
 
 const EASE = [0.2, 0, 0, 1] as const;
 const BOX = { w: 200, h: 108 };
@@ -627,9 +628,35 @@ export function HeroPresence() {
   const [released, setReleased] = useState<string | null>(null);
   const hold = stagedRoute && released !== pathname;
   const [wide, setWide] = useState(false);
+  const [homeLead, setHomeLead] = useState(3000);
+  const seenRoute = useRef(false);
 
   useLayoutEffect(() => {
-    delete document.documentElement.dataset.screenLeave;
+    const root = document.documentElement;
+    delete root.dataset.screenLeave;
+    if (pathname === "/") setHomeLead(introSettled() ? 0 : 3000);
+
+    const first = !seenRoute.current;
+    seenRoute.current = true;
+    delete root.dataset.homeEnter;
+    if (first || pathname !== "/" || !introSettled()) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    root.dataset.homeEnter = "";
+    const clear = (event: AnimationEvent) => {
+      if (event.animationName !== "screen-enter") return;
+      delete root.dataset.homeEnter;
+      root.removeEventListener("animationend", clear);
+    };
+    root.addEventListener("animationend", clear);
+    const timer = window.setTimeout(() => {
+      delete root.dataset.homeEnter;
+      root.removeEventListener("animationend", clear);
+    }, 800);
+    return () => {
+      window.clearTimeout(timer);
+      root.removeEventListener("animationend", clear);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -711,7 +738,7 @@ export function HeroPresence() {
   return (
     <div data-hero-stage className="pointer-events-none fixed inset-0 z-[6]" aria-hidden>
       {scenes.map((scene) => (
-        <Story key={scene.id} {...scene} leadIn={stagedRoute ? 0 : 3000} />
+        <Story key={scene.id} {...scene} leadIn={stagedRoute ? 0 : homeLead} />
       ))}
     </div>
   );
